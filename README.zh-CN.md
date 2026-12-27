@@ -17,3 +17,41 @@ Sim2real Workbench 是面向人形机器人的全身遥操作与数据采集平�
 ## 使用工作台
 
 [操作指南](docs/workbench.zh-CN.md) 从 PICO 连接与校准讲起，带你进入参考跟踪、录制第一个片段并导出 LeRobot 数据集。点击工作台顶栏的 **?** 也能查看这些说明。
+
+## 引用
+
+如果你的研究使用了 Sim2real Workbench，请引用 Humaniom-WBC 技术博客或相关论文。
+
+[**技术博客**](https://logosintelligence.ai/research/humaniom-wbc/zh/)
+
+```bibtex
+@misc{gu2026humaniomwbcblog,
+  title        = {{Humaniom-WBC}: A Unified System for High-Fidelity Humanoid Whole-Body Data Collection},
+  author       = {Gu, Chun and Song, Nan and Zhang, Juntong and Li, Jingyu and Wei, Xiaofei and Zhang, Li},
+  year         = {2026},
+  howpublished = {Technical blog},
+  url          = {https://logosintelligence.ai/research/humaniom-wbc/}
+}
+```
+
+[**SMR 论文**](https://logosintelligencelab.github.io/SMR/)
+
+```bibtex
+@article{gu2026smr,
+  title   = {{SMR}: Learning Streaming Motion Retargeting from Human Motion Semantics},
+  author  = {Gu, Chun and Zhang, Juntong and Li, Jingyu and Zhang, Li},
+  journal = {arXiv preprint},
+  year    = {2026}
+}
+```
+
+**Humaniom-WBC 论文（即将发布）**
+
+```bibtex
+@article{gu2027humaniomwbc,
+  title   = {{Humaniom-WBC}: A Unified System for High-Fidelity Humanoid Whole-Body Data Collection},
+  author  = {Gu, Chun and Song, Nan and Zhang, Juntong and Li, Jingyu and Wei, Xiaofei and Zhang, Li},
+  journal = {arXiv preprint},
+  year    = {2027}
+}
+```

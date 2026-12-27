@@ -17,3 +17,41 @@ You can also ask the agent to change a policy, add a camera, or adjust what gets
 ## Using Workbench
 
 The [operator guide](docs/workbench.md) walks you through PICO setup, motion tracking, recording your first episode, and exporting a LeRobot dataset. Open **?** in the top bar for the same instructions in Workbench.
+
+## Citation
+
+If you use Sim2real Workbench in your research, please cite the Humaniom-WBC technical blog or the relevant papers.
+
+[**Technical blog**](https://logosintelligence.ai/research/humaniom-wbc/)
+
+```bibtex
+@misc{gu2026humaniomwbcblog,
+  title        = {{Humaniom-WBC}: A Unified System for High-Fidelity Humanoid Whole-Body Data Collection},
+  author       = {Gu, Chun and Song, Nan and Zhang, Juntong and Li, Jingyu and Wei, Xiaofei and Zhang, Li},
+  year         = {2026},
+  howpublished = {Technical blog},
+  url          = {https://logosintelligence.ai/research/humaniom-wbc/}
+}
+```
+
+[**SMR paper**](https://logosintelligencelab.github.io/SMR/)
+
+```bibtex
+@article{gu2026smr,
+  title   = {{SMR}: Learning Streaming Motion Retargeting from Human Motion Semantics},
+  author  = {Gu, Chun and Zhang, Juntong and Li, Jingyu and Zhang, Li},
+  journal = {arXiv preprint},
+  year    = {2026}
+}
+```
+
+**Humaniom-WBC paper (coming soon)**
+
+```bibtex
+@article{gu2027humaniomwbc,
+  title   = {{Humaniom-WBC}: A Unified System for High-Fidelity Humanoid Whole-Body Data Collection},
+  author  = {Gu, Chun and Song, Nan and Zhang, Juntong and Li, Jingyu and Wei, Xiaofei and Zhang, Li},
+  journal = {arXiv preprint},
+  year    = {2027}
+}
+```
