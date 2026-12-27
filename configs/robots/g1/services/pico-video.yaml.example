@@ -1,0 +1,19 @@
+# Each key is a PICO camera_id. Topic names can come from any ROS JPEG publisher.
+host: 0.0.0.0
+port: 13579
+control_port: 13581  # Loopback only.
+default_camera: head_rgb
+streams:
+  head_rgb:
+    topic: /camera/head_rgb/image_raw/compressed
+    layout: side_by_side
+    view: left_half
+    fps: 30
+    preview_max_width: 0  # 0 forwards the original JPEG.
+    preview_jpeg_quality: 70
+  left_wrist_rgb:
+    topic: /camera/left_wrist_rgb/image_raw/compressed
+    fps: 15
+  right_wrist_rgb:
+    topic: /camera/right_wrist_rgb/image_raw/compressed
+    fps: 15

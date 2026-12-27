@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_unitree</name>
+  <version>0.1.0</version>
+  <description>Unitree platform transport, services and model-specific hardware adapters.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>robot_description</depend>
+  <depend>robot_common</depend>
+  <depend>robot_hardware</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>yaml-cpp</depend>
+  <depend>nlohmann-json-dev</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.16)
+project(robot_temperature LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(ament_cmake REQUIRED)
+find_package(robot_hardware REQUIRED)
+find_package(robot_common REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(robot_interfaces REQUIRED)
+find_package(yaml-cpp REQUIRED)
+find_package(nlohmann_json REQUIRED)
+
+add_executable(temperature_node src/main.cpp)
+target_link_libraries(temperature_node PRIVATE robot_hardware::loader robot_common::core
+  yaml-cpp nlohmann_json::nlohmann_json)
+target_compile_options(temperature_node PRIVATE -Wall -Wextra -Wpedantic)
+install(TARGETS temperature_node DESTINATION lib/${PROJECT_NAME})
+set(robot_configs "${CMAKE_CURRENT_SOURCE_DIR}/../../../configs/robots")
+file(GLOB templates CONFIGURE_DEPENDS "${robot_configs}/*/services/temperature.yaml.example")
+foreach(template IN LISTS templates)
+  get_filename_component(dir "${template}" DIRECTORY)
+  file(RELATIVE_PATH dest "${robot_configs}" "${dir}")
+  install(FILES "${template}" DESTINATION share/${PROJECT_NAME}/configs/robots/${dest})
+endforeach()
+
+# Keep ROS and each vendor's native DDS runtime in separate source processes.
+add_library(hand_telemetry MODULE drivers/hand_telemetry/driver.cpp)
+target_link_libraries(hand_telemetry PRIVATE robot_hardware::api yaml-cpp)
+ament_target_dependencies(hand_telemetry PUBLIC rclcpp robot_interfaces)
+robot_hardware_register_driver(robot_temperature hand_telemetry hand_telemetry)
+install(DIRECTORY drivers/hand_telemetry/ DESTINATION share/${PROJECT_NAME}/templates
+  FILES_MATCHING PATTERN "*.yaml.example")
+include(CTest)
+if(BUILD_TESTING)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(test_prefix "${CMAKE_CURRENT_BINARY_DIR}/fixture")
+  file(WRITE "${test_prefix}/share/ament_index/resource_index/robot_temperature_drivers/fixture" "1")
+  add_library(temperature_fixture MODULE test/fixture.cpp)
+  target_link_libraries(temperature_fixture PRIVATE robot_hardware::api)
+  set_target_properties(temperature_fixture PROPERTIES OUTPUT_NAME robot_temperature_driver_fixture
+    LIBRARY_OUTPUT_DIRECTORY "${test_prefix}/lib")
+  add_test(NAME temperature_integration COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test/integration.py" $<TARGET_FILE:temperature_node>
+    "${test_prefix}" "${CMAKE_INSTALL_PREFIX}")
+  set_tests_properties(temperature_integration PROPERTIES TIMEOUT 45)
+endif()
+ament_package()

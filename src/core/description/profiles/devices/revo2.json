@@ -1,0 +1,77 @@
+{
+  "id": "revo2",
+  "label": "Revo2",
+  "driver": "revo2",
+  "hand_model": "models/g1/hand/revo2.xml",
+  "left": {
+    "joints": [
+      "left_thumb_proximal_joint",
+      "left_thumb_metacarpal_joint",
+      "left_index_proximal_joint",
+      "left_middle_proximal_joint",
+      "left_ring_proximal_joint",
+      "left_pinky_proximal_joint"
+    ],
+    "lower": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "upper": [
+      1.0472,
+      1.5184,
+      1.4658008658008659,
+      1.4658008658008659,
+      1.4658008658008659,
+      1.4658008658008659
+    ],
+    "rest": [
+      0.418879,
+      0.621337,
+      0.070686,
+      0.070686,
+      0.070686,
+      0.070686
+    ],
+    "tolerance": 0.0016
+  },
+  "right": {
+    "joints": [
+      "right_thumb_proximal_joint",
+      "right_thumb_metacarpal_joint",
+      "right_index_proximal_joint",
+      "right_middle_proximal_joint",
+      "right_ring_proximal_joint",
+      "right_pinky_proximal_joint"
+    ],
+    "lower": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "upper": [
+      1.0472,
+      1.5184,
+      1.4658008658008659,
+      1.4658008658008659,
+      1.4658008658008659,
+      1.4658008658008659
+    ],
+    "rest": [
+      0.418879,
+      0.621337,
+      0.070686,
+      0.070686,
+      0.070686,
+      0.070686
+    ],
+    "tolerance": 0.0016
+  },
+  "hand_mapping": "profiles/mappings/revo2_ik.json"
+}

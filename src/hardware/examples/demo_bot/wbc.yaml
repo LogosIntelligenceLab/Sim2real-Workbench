@@ -1,0 +1,27 @@
+# Test-only joint loopback. No trained policy, hardware or transport.
+robot: demo_bot
+rl_rate: 50
+realtime: false
+policies:
+  tracker:
+    backend: mimiclite
+    role: tracking
+    policy_config: policy.yaml
+    motion_backend: ros
+    motion_ros_asset: demo_bot_2dof
+    require_live_reference: true
+flow:
+  initial_state: passive
+  reference_policy: tracker
+  states:
+    passive:
+      type: passive
+      transitions: {fixstand: ["vr:x+y"]}
+    fixstand:
+      type: stand
+      ramp_s: 0.5
+      transitions: {passive: ["vr:a+b+x+y"], track: ["vr:a+b"]}
+    track:
+      type: policy
+      policy: tracker
+      transitions: {passive: ["vr:a+b+x+y"], fixstand: ["vr:x+y"]}

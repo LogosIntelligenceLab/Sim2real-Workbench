@@ -1,0 +1,359 @@
+<!doctype html>
+<html data-viewer-managed>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera</title>
+<style>
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:#101114;color:#fff;font:13px/1.4 system-ui,sans-serif;overflow:hidden;color-scheme:dark}
+#picture,#camera {width:100%;height:100%;object-fit:contain;display:block}
+#picture {position:fixed;inset:0}
+#camera:not([src]) {visibility:hidden}
+button,input {font:inherit;color:inherit;border:0}
+button {background:none;cursor:pointer;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:18px;padding:0 12px;min-height:34px}
+button:hover {background:#ffffff1f}
+button:focus-visible,input:focus-visible {outline:2px solid #98c8ff;outline-offset:-2px}
+button:disabled {opacity:.55;cursor:wait}
+svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.glass,dialog {background:#17191dd9;backdrop-filter:blur(16px);border:1px solid #ffffff2b;box-shadow:0 2px 10px #0002}
+#toolbar {position:fixed;bottom:10px;left:10px;right:10px;display:flex;align-items:center;gap:6px;pointer-events:none;transition:opacity .18s}
+#toolbar>* {pointer-events:auto;border-radius:22px}
+#source {justify-content:space-between;gap:8px;min-height:36px}
+#name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info {display:flex;align-items:center;flex:none;margin-left:auto}
+#fps {font-size:12px;font-variant-numeric:tabular-nums;padding:0 10px 0 12px;border-right:1px solid #ffffff40}
+.icon {width:35px;flex:none;padding:0}
+@media(hover:hover) and (pointer:fine) {
+  body:not(:hover):not(.awake) #toolbar:not(:has(:focus-visible)) {opacity:0}
+  body:not(:hover):not(.awake) #toolbar:not(:has(:focus-visible))>* {pointer-events:none}
+}
+@media(pointer:coarse) {button,.icon,#source {min-height:40px}.icon {width:40px}}
+@media(prefers-reduced-motion:reduce) {#toolbar {transition:none}}
+#message {position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);border-radius:16px;max-width:94%;width:max-content;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;text-align:center;flex-wrap:wrap}
+#message:has(#notice:empty):has(#retry[hidden]) {display:none}
+#retry {color:#17181b;background:#fff;min-height:29px;font-weight:500}
+dialog {width:min(340px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);border-radius:16px;color:white;padding:0;background:#191b20f5;overscroll-behavior:contain}
+dialog::backdrop {background:#05060a38}
+header {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#202126;z-index:1;padding:5px 7px 5px 15px;font-size:14px}
+#sources {position:fixed;inset:auto auto 8px 8px;margin:0}
+#filter {padding:8px 11px;background:#ffffff12;border-radius:9px;width:calc(100% - 20px);margin:9px 10px 0}
+#topics {padding:6px;display:grid;gap:2px;grid-template-columns:minmax(0,1fr)}
+#topics button {display:block;text-align:left;padding:8px 10px;border-radius:10px;overflow-wrap:anywhere}
+#topics button[aria-pressed=true] {background:#ffffff18}
+#topics button[aria-pressed=true] strong::before {content:"✓ ";color:#79e4bc}
+#topics small {display:block;color:#bcc0ca;font-size:11px;margin-top:3px}
+#stats,#viewers {padding:11px 15px;font-variant-numeric:tabular-nums}
+#stats {display:flex;gap:10px;flex-wrap:wrap;color:#c4c6cd}
+#stats>div {flex:auto}
+#stats strong {display:block;color:white;margin-top:3px;font-size:14px;white-space:nowrap}
+#viewers {border-top:1px solid #ffffff20}
+.viewer-row {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.viewer-row span {overflow-wrap:anywhere;color:#d7dae1}
+.viewer-row button {flex:none;color:#ffb9b6;background:#ff898914;font-size:12px}
+.viewer-row button:hover {background:#ff89892b}
+#feedback:not(:empty) {padding:0 15px 12px;color:#ffdc96}
+body:has(dialog[open]) #toolbar {visibility:hidden}
+@media(max-width:330px) {#source svg:first-child {display:none}#source {gap:4px;padding:0 9px}#fps {padding:0 7px}#toolbar {left:6px;right:6px;bottom:6px}}
+@media(max-width:330px),(max-height:270px) {
+  #topics button {padding:5px 8px}
+  #topics small {font-size:10px;margin-top:1px}
+  #stats,#viewers {padding:7px 10px}
+  .viewer-row {margin-top:5px;font-size:12px}
+  .viewer-row button {min-height:32px;padding:0 9px}
+  header {padding:2px 6px 2px 12px}
+}
+@media(max-width:255px) {#toolbar {inset:auto 4px 4px;gap:4px}#source {padding:0 7px}#fps {padding:0 6px}}
+</style>
+</head>
+<body class="awake">
+<div id="picture"><img id="camera" alt=""></div>
+<div id="message" class="glass"><span id="notice" role="status"></span><button id="retry" hidden></button></div>
+<div id="toolbar">
+  <button id="source" class="glass" aria-haspopup="dialog" aria-controls="sources">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+    <span id="name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div id="info" class="glass">
+    <span id="fps" hidden></span>
+    <button id="settings" class="icon" aria-haspopup="dialog" aria-controls="options" data-label="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.7 2.5-2 .9-2.4-.9-2 3.4 1.8 2v4.2l-1.8 2 2 3.4 2.4-.9 2 .9L10 22h4l.7-2.5 2-.9 2.4.9 2-3.4-1.8-2V9.9l1.8-2-2-3.4-2.4.9-2-.9L14 2Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+    </button>
+  </div>
+</div>
+<dialog id="sources" aria-labelledby="source-title">
+  <header><strong id="source-title" data-text="choose"></strong><button class="icon" data-label="close">✕</button></header>
+  <input type="search" id="filter" data-label="filter" hidden>
+  <div id="topics"></div>
+</dialog>
+<dialog id="options" aria-labelledby="settings-title">
+  <header><strong id="settings-title" data-text="settings"></strong><button class="icon" data-label="close">✕</button></header>
+  <div id="stats">
+    <div><span data-text="capture"></span><strong id="rate">—</strong></div>
+    <div><span data-text="interval"></span><strong id="interval">—</strong></div>
+    <div><span data-text="limit"></span><strong id="limit">—</strong></div>
+  </div>
+  <div id="viewers"></div><div id="feedback" role="status"></div>
+</dialog>
+<script>
+const byId=id=>document.getElementById(id);
+const labels={
+  choose:['选择相机','Select camera'],settings:['预览设置','Preview settings'],close:['关闭','Close'],
+  filter:['搜索相机或话题','Search cameras or topics'],none:['没有匹配的相机','No matching cameras'],
+  capture:['采集帧率','Source'],interval:['帧间隔','Interval'],limit:['预览上限','Preview cap'],
+  fps:['预览发送帧率','Preview send rate'],connections:['预览连接','Connections'],
+  local:['本机','This device'],disconnect:['断开','Disconnect'],all:['断开此设备的全部预览','Disconnect all previews on this device'],
+  disconnectError:['断开失败，请重试','Could not disconnect. Try again.'],
+  paused:['预览已暂停','Preview paused'],full:['预览名额已满','Preview full'],
+  retrying:['正在重连…','Reconnecting…'],retry:['重试','Retry'],resume:['恢复预览','Resume'],
+  resumeError:['恢复失败，请重试','Could not resume. Try again.'],
+  waiting:['等待画面…','Waiting for video…'],searching:['正在查找相机…','Finding cameras…'],
+  noCamera:['未发现相机','No cameras found'],timeout:['状态查询超时','Status timed out'],
+};
+const t=key=>labels[key][document.documentElement.lang.startsWith('zh')?0:1];
+const source=byId('source'), picker=byId('topics'), filter=byId('filter');
+const viewers=byId('viewers'), notice=byId('notice'), retry=byId('retry'), fps=byId('fps');
+const previewId=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-');
+const requestedTopic=new URLSearchParams(globalThis.location?.search).get('topic');
+source.hidden=!!requestedTopic && globalThis.parent!==globalThis;
+let selected='', available=[], topicLabels={}, discovery=null, awaitingSource=false;
+
+// Only visible camera frames on this page participate in allocation. Each
+// stable view ID owns its preferences, never the stream's temporary preview ID.
+function cameraSelection(){
+  const viewId=globalThis.frameElement?.dataset.viewId;
+  const key=viewId&&'sim2real.camera.v1:'+location.pathname+':'+viewId;
+  const group=Symbol.for('sim2real.camera.views');
+  const peers=viewId?(parent[group]??=new Map()):new Map();
+  let saved='', overflow=false;
+  if(key){
+    try{
+      const preference=JSON.parse(localStorage.getItem(key));
+      if(typeof preference?.topic==='string'){
+        saved=preference.topic;
+        overflow=preference.overflow===true;
+      }
+    }catch{ /* Storage is optional. */ }
+  }
+  const slot={topic:requestedTopic||saved};
+  if(viewId){
+    peers.set(viewId,slot);
+    addEventListener('pagehide',()=>{if(peers.get(viewId)===slot)peers.delete(viewId);});
+    addEventListener('pageshow',()=>peers.set(viewId,slot));
+  }
+  function remember(topic,shared=false){
+    slot.topic=saved=topic;
+    overflow=shared;
+    if(key){
+      try{localStorage.setItem(key,JSON.stringify({topic,overflow}));}catch{ /* Private browsing. */ }
+    }
+  }
+  function choose(topics,preferred,automatic){
+    if(requestedTopic)return requestedTopic;
+    if(saved&&!overflow)return saved;
+    if(!topics.length)return selected||(!automatic?preferred:'');
+    if(!viewId&&!automatic)return selected||preferred;
+    const counts=new Map(topics.map(topic=>[topic,0]));
+    for(const other of peers.values()){
+      if(other!==slot&&counts.has(other.topic))counts.set(other.topic,counts.get(other.topic)+1);
+    }
+    // Keep a restored or already playing view stable. Only automatically
+    // shared views move when an unused source becomes available.
+    const order=[selected,saved,preferred,...topics].filter(topic=>counts.has(topic));
+    const next=order.find(topic=>counts.get(topic)===0) || order.reduce((a,b)=>counts.get(a)<=counts.get(b)?a:b);
+    if(saved!==next||overflow!==(counts.get(next)>0)){
+      remember(next,counts.get(next)>0);
+    }
+    return next;
+  }
+  return {choose,remember};
+}
+const selection=cameraSelection();
+let retryAt=0, retryDelay=1000, streamFailed=false, serverInstance=null;
+let previewPaused=false, viewersSignature='', actionGeneration=0, lastStatus=null;
+let message='searching', feedback='';
+
+function cameraName(topic){
+  const names=topicLabels[topic];
+  const language=document.documentElement.lang.startsWith('zh')?'zh-CN':'en';
+  if(names?.[language]||names?.en)return names[language]||names.en;
+  const parts=topic.split('/').filter(Boolean);
+  while(parts.length>1 && /^(compressed|image_raw|image|image_rect|image_color)$/.test(parts.at(-1)))parts.pop();
+  const id=parts.at(-1)||topic;
+  return id.replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+function renderTopics(){
+  const query=filter.value.trim().toLowerCase();
+  const names=available.slice();
+  if(selected&&!names.includes(selected))names.unshift(selected);
+  filter.hidden=names.length<=4&&!query;
+  byId('name').textContent=selected?cameraName(selected):t('choose');
+  source.title=selected||t('choose');
+  picker.replaceChildren();
+  for(const topic of names){
+    const name=cameraName(topic);
+    if(query&&!(name+' '+topic).toLowerCase().includes(query))continue;
+    const item=document.createElement('button');
+    item.setAttribute('aria-pressed',String(topic===selected));
+    const label=document.createElement('strong'), path=document.createElement('small');
+    label.textContent=name;
+    path.textContent=topic;
+    item.appendChild(label);item.appendChild(path);
+    item.addEventListener('click',()=>{
+      selection.remember(topic);
+      byId('sources').close();
+      selectTopic(topic);
+      renderTopics();
+    });
+    picker.appendChild(item);
+  }
+  if(!picker.children.length)picker.textContent=t(available.length?'none':'noCamera');
+}
+function renderMessage(){
+  notice.textContent=message?t(message):'';
+  retry.hidden=!streamFailed&&!previewPaused;
+  retry.textContent=t(previewPaused?'resume':'retry');
+  byId('feedback').textContent=feedback?t(feedback):'';
+}
+function renderViewers(s){
+  const signature=JSON.stringify([s.preview_clients,s.viewer_ip,s.preview_client_limit,document.documentElement.lang]);
+  if(signature===viewersSignature)return;
+  viewersSignature=signature;
+  viewers.replaceChildren();
+  const title=document.createElement('strong');
+  title.textContent=t('connections')+' · '+s.preview_clients_total+' / '+s.preview_client_limit;
+  viewers.appendChild(title);
+  for(const client of s.preview_clients){
+    const row=document.createElement('div');row.className='viewer-row';
+    const label=document.createElement('span');
+    label.textContent=client.ip+(client.ip===s.viewer_ip?' ('+t('local')+')':'')+' × '+client.count;
+    const button=document.createElement('button');button.textContent=t('disconnect');
+    button.setAttribute('aria-label',t('all')+' '+client.ip);
+    button.addEventListener('click',async()=>{
+      button.disabled=true;
+      feedback='';
+      try{await previewAction('disconnect',{ip:client.ip});}
+      catch(e){feedback='disconnectError';}
+      finally{button.disabled=false;renderMessage();}
+    });
+    row.appendChild(label);row.appendChild(button);viewers.appendChild(row);
+  }
+}
+function applyLanguage(){
+  document.title=t('choose');
+  for(const el of document.querySelectorAll('[data-text]'))el.textContent=t(el.dataset.text);
+  for(const el of document.querySelectorAll('[data-label]')){
+    el.title=t(el.dataset.label);
+    el.setAttribute('aria-label',el.title);
+  }
+  filter.placeholder=t('filter');
+  fps.title=t('fps');
+  renderTopics();renderMessage();
+  if(lastStatus)renderViewers(lastStatus);
+}
+async function previewAction(action,body){
+  actionGeneration++;
+  const response=await fetch('preview/'+action,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body),signal:AbortSignal.timeout(3000)});
+  if(!response.ok)throw new Error('preview action failed');
+  return response.json();
+}
+function connectStream(){
+  if(!selected || previewPaused || awaitingSource)return;
+  streamFailed=false;
+  message='waiting';fps.hidden=true;renderMessage();
+  const next=document.createElement('img');
+  next.id='camera';next.alt='';
+  const previous=byId('camera');
+  previous.removeAttribute('src');
+  previous.replaceWith(next);
+  next.onerror=()=>{if(next===byId('camera')){streamFailed=true;next.hidden=true;}};
+  next.src='stream.mjpg?topic='+encodeURIComponent(selected)+'&preview_id='+previewId+'&connection='+Date.now();
+  retryAt=Date.now()+retryDelay;
+  retryDelay=Math.min(retryDelay*2,10000);
+}
+function selectTopic(topic,waitForPublisher=false){
+  if(!topic || (topic===selected&&!awaitingSource))return;
+  selected=topic;
+  awaitingSource=waitForPublisher&&!available.includes(topic);
+  if(awaitingSource)return;
+  retryDelay=1000;
+  connectStream();
+}
+filter.addEventListener('input',renderTopics);
+retry.addEventListener('click',async()=>{
+  retry.disabled=true;
+  try{
+    if(previewPaused){await previewAction('resume',{});previewPaused=false;}
+    retryDelay=1000;connectStream();
+  }catch(e){message='resumeError';renderMessage();}
+  finally{retry.disabled=false;}
+});
+async function refresh(){
+  const startedActionGeneration=actionGeneration;
+  try{
+    const d=await fetch('topics.json',{cache:'no-store',signal:AbortSignal.timeout(3000)}).then(r=>r.json());
+    available=d.topics;
+    topicLabels=d.labels||{};
+    const choice=selection.choose(available,d.default_topic,d.auto_select);
+    selectTopic(choice,!requestedTopic&&choice!==d.default_topic);
+    const signature=JSON.stringify([available,selected,topicLabels]);
+    if(signature!==discovery){renderTopics();discovery=signature;}
+    const requested=selected;
+    const query=new URLSearchParams({preview_id:previewId});
+    if(requested)query.set('topic',requested);
+    const s=await fetch('status.json?'+query,{cache:'no-store',signal:AbortSignal.timeout(3000)}).then(r=>r.json());
+    if(requested===selected && startedActionGeneration===actionGeneration){
+      if(serverInstance!==null && serverInstance!==s.instance_id){retryDelay=1000;connectStream();}
+      serverInstance=s.instance_id;
+      lastStatus=s;
+      byId('rate').textContent=s.ready?s.fps.toFixed(1)+' FPS':'—';
+      byId('interval').textContent=s.ready&&s.interval_ms!==null?s.interval_ms.toFixed(1)+' ms':'—';
+      byId('limit').textContent=s.preview_fps_limit+' FPS';
+      renderViewers(s);
+      if(s.preview_paused){
+        previewPaused=true;
+        const image=byId('camera');
+        image.onerror=null;image.removeAttribute('src');
+      }
+      const capacityBlocked=streamFailed && s.preview_clients_total>=s.preview_client_limit;
+      fps.hidden=!s.ready||!s.preview_fps||streamFailed||previewPaused;
+      fps.textContent=s.preview_fps+' FPS';
+      message=previewPaused?'paused':capacityBlocked?'full':streamFailed?'retrying':
+        !selected?'noCamera':awaitingSource||!s.ready?'waiting':'';
+      renderMessage();
+      if(s.ready && !streamFailed)retryDelay=1000;
+      // Missing frames or a status timeout must not replace a healthy MJPEG stream.
+      if(streamFailed && !capacityBlocked && !previewPaused && Date.now()>=retryAt)connectStream();
+    }
+  }catch(e){
+    fps.hidden=true;
+    if(!byId('camera').naturalWidth&&!previewPaused){message='timeout';renderMessage();}
+  }
+  setTimeout(refresh,500);
+}
+refresh();
+</script>
+<script>
+document.documentElement.lang ||= navigator.language || 'en';
+new MutationObserver(applyLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+applyLanguage();
+for(const [button,id] of [['source','sources'],['settings','options']]){
+  const dialog=byId(id);
+  byId(button).addEventListener('click',()=>{
+    if(id==='sources'){filter.value='';renderTopics();}
+    dialog.showModal();
+    if(id==='sources'&&!filter.hidden)filter.focus();
+  });
+  dialog.querySelector('button').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return;
+    const box=dialog.getBoundingClientRect();
+    if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
+  });
+}
+document.addEventListener('pointerleave',()=>document.body.classList.remove('awake'));
+setTimeout(()=>document.body.classList.remove('awake'),2200);
+</script>
+</body></html>

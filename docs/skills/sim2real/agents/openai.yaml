@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sim2Real"
+  short_description: "配置机器人、设备、控制与采集模块，接入策略并验证运行组合"
+  default_prompt: "使用 $sim2real 核对目标实例和装配，按需求配置相关模块，验证组合并说明生效方式。"

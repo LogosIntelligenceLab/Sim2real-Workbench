@@ -1,0 +1,33 @@
+--- a/uvc_video.c
++++ b/uvc_video.c
+@@ -22,6 +22,11 @@
+ 
+ #include "uvcvideo.h"
+ 
++static unsigned int s858_mjpeg_payload_cap;
++module_param(s858_mjpeg_payload_cap, uint, 0644);
++MODULE_PARM_DESC(s858_mjpeg_payload_cap,
++	"S858 MJPEG maximum bytes per high-speed microframe (0 disables)");
++
+ /* ------------------------------------------------------------------------
+  * UVC Controls
+  */
+@@ -1866,6 +1871,18 @@
+ 
+ 		/* Isochronous endpoint, select the alternate setting. */
+ 		bandwidth = stream->ctrl.dwMaxPayloadTransferSize;
++		if (READ_ONCE(s858_mjpeg_payload_cap) &&
++		    le16_to_cpu(stream->dev->udev->descriptor.idVendor) == 0x1bcf &&
++		    le16_to_cpu(stream->dev->udev->descriptor.idProduct) == 0x2cd2 &&
++		    stream->dev->udev->speed == USB_SPEED_HIGH &&
++		    stream->cur_format->fcc == V4L2_PIX_FMT_MJPEG) {
++			unsigned int payload_cap = READ_ONCE(s858_mjpeg_payload_cap);
++
++			bandwidth = min(bandwidth, payload_cap);
++			dev_info(&stream->dev->udev->dev,
++				 "S858 MJPEG payload requested=%u capped=%u bytes/microframe\n",
++				 stream->ctrl.dwMaxPayloadTransferSize, bandwidth);
++		}
+ 
+ 		if (bandwidth == 0) {
+ 			uvc_trace(UVC_TRACE_VIDEO, "Device requested null "

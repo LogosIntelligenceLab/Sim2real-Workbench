@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_reference</name>
+  <version>0.1.0</version>
+  <description>Motion history, mode transitions and final reference publication.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>MIT</license>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend condition="$SIM2REAL_WITH_PYTHON_BACKEND != '0'">ament_cmake_python</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>robot_interfaces</depend>
+  <depend>robot_description</depend>
+  <depend>robot_common</depend>
+  <depend>robot_human_input</depend>
+  <depend>robot_hand_mapping</depend>
+  <depend>robot_retarget</depend>
+  <depend>robot_planner</depend>
+  <depend>std_msgs</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>nlohmann-json-dev</depend>
+  <depend>libzmq3-dev</depend>
+  <depend>eigen</depend>
+  <depend>yaml-cpp</depend>
+  <exec_depend condition="$SIM2REAL_WITH_PYTHON_BACKEND != '0'">rclpy</exec_depend>
+  <depend condition="$SIM2REAL_WITH_VLA != '0'">sensor_msgs</depend>
+  <depend condition="$SIM2REAL_WITH_VLA != '0'">unitree_hg</depend>
+  <depend condition="$SIM2REAL_WITH_VLA != '0'">boost</depend>
+  <depend condition="$SIM2REAL_WITH_VLA != '0'">msgpack</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

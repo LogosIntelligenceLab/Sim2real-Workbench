@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_video_sender</name>
+  <version>0.1.0</version>
+  <description>Bridge ROS compressed JPEG images to a TCP video stream.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>yaml-cpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>libopencv-dev</depend>
+  <depend>libturbojpeg</depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>python3-yaml</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

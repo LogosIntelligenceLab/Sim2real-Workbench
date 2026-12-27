@@ -1,0 +1,607 @@
+{
+  "schema": "sim2real_native_retarget_v1",
+  "robot": "g1",
+  "workbench": {"label": "GMR", "order": 10},
+  "ik": {
+    "robot_root_name": "pelvis",
+    "human_root_name": "Pelvis",
+    "ground_height": 0.0,
+    "human_height_assumption": 1.8,
+    "use_ik_match_table1": true,
+    "use_ik_match_table2": true,
+    "human_scale_table": {
+      "Pelvis": 0.9,
+      "Spine3": 0.9,
+      "Left_Hip": 0.9,
+      "Right_Hip": 0.9,
+      "Left_Knee": 0.9,
+      "Right_Knee": 0.9,
+      "Left_Foot": 0.9,
+      "Right_Foot": 0.9,
+      "Left_Shoulder": 0.8,
+      "Right_Shoulder": 0.8,
+      "Left_Elbow": 0.8,
+      "Right_Elbow": 0.8,
+      "Left_Wrist": 0.8,
+      "Right_Wrist": 0.8
+    },
+    "ik_match_table1": {
+      "pelvis": [
+        "Pelvis",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_hip_yaw_link": [
+        "Left_Hip",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_knee_link": [
+        "Left_Knee",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_toe_link": [
+        "Left_Foot",
+        100,
+        10,
+        [
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "right_hip_yaw_link": [
+        "Right_Hip",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "right_knee_link": [
+        "Right_Knee",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "right_toe_link": [
+        "Right_Foot",
+        100,
+        10,
+        [
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "torso_link": [
+        "Spine3",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_shoulder_yaw_link": [
+        "Left_Shoulder",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.7071067811865475,
+          0.0,
+          0.7071067811865475,
+          0.0
+        ]
+      ],
+      "left_elbow_link": [
+        "Left_Elbow",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "left_wrist_yaw_link": [
+        "Left_Wrist",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "right_shoulder_yaw_link": [
+        "Right_Shoulder",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.7071067811865475,
+          0.0,
+          -0.7071067811865475
+        ]
+      ],
+      "right_elbow_link": [
+        "Right_Elbow",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "right_wrist_yaw_link": [
+        "Right_Wrist",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "ik_match_table2": {
+      "pelvis": [
+        "Pelvis",
+        10,
+        5,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_hip_yaw_link": [
+        "Left_Hip",
+        10,
+        5,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_knee_link": [
+        "Left_Knee",
+        10,
+        5,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_toe_link": [
+        "Left_Foot",
+        100,
+        10,
+        [
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "right_hip_yaw_link": [
+        "Right_Hip",
+        10,
+        5,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "right_knee_link": [
+        "Right_Knee",
+        10,
+        5,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "right_toe_link": [
+        "Right_Foot",
+        100,
+        10,
+        [
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "torso_link": [
+        "Spine3",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5,
+          -0.5
+        ]
+      ],
+      "left_shoulder_yaw_link": [
+        "Left_Shoulder",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.7071067811865475,
+          0.0,
+          0.7071067811865475,
+          0.0
+        ]
+      ],
+      "left_elbow_link": [
+        "Left_Elbow",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "left_wrist_yaw_link": [
+        "Left_Wrist",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "right_shoulder_yaw_link": [
+        "Right_Shoulder",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.7071067811865475,
+          0.0,
+          -0.7071067811865475
+        ]
+      ],
+      "right_elbow_link": [
+        "Right_Elbow",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "right_wrist_yaw_link": [
+        "Right_Wrist",
+        0,
+        10,
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "ik_model": "${ROBOT_RETARGET_IK_MODEL}",
+  "mjcf_path": "${ROBOT_RETARGET_VIEWER_MODEL}",
+  "reference_joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "body_joint_names": [
+    "Pelvis",
+    "Left_Hip",
+    "Right_Hip",
+    "Spine1",
+    "Left_Knee",
+    "Right_Knee",
+    "Spine2",
+    "Left_Ankle",
+    "Right_Ankle",
+    "Spine3",
+    "Left_Foot",
+    "Right_Foot",
+    "Neck",
+    "Left_Collar",
+    "Right_Collar",
+    "Head",
+    "Left_Shoulder",
+    "Right_Shoulder",
+    "Left_Elbow",
+    "Right_Elbow",
+    "Left_Wrist",
+    "Right_Wrist",
+    "Left_Hand",
+    "Right_Hand"
+  ],
+  "viewer_track_body_names": [
+    "pelvis"
+  ],
+  "default_joint_pos": [
+    -0.2,
+    0.0,
+    0.0,
+    0.4,
+    -0.2,
+    0.0,
+    -0.2,
+    0.0,
+    0.0,
+    0.4,
+    -0.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4,
+    0.0,
+    1.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.4,
+    0.0,
+    1.2,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "hand_model": "${ROBOT_RETARGET_HAND_MODEL}",
+  "publisher_sha256": "ba17972bbdde289501f9c0ebd39aa98b721d223b1c92a6feb79b07763e8cd43a"
+}

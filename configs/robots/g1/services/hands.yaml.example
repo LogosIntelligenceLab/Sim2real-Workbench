@@ -1,0 +1,18 @@
+left_hand:
+  robot: g1
+  hand_id: revo2
+  driver: revo2
+  side: left
+  namespace: ''
+  rate_hz: 400.0
+  command_timeout_s: 0.3
+  driver_config: hand-revo2-left.yaml
+right_hand:
+  robot: g1
+  hand_id: revo2
+  driver: revo2
+  side: right
+  namespace: ''
+  rate_hz: 400.0
+  command_timeout_s: 0.3
+  driver_config: hand-revo2-right.yaml

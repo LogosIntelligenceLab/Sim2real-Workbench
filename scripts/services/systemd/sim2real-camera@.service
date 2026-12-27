@@ -1,0 +1,13 @@
+[Unit]
+Description=Sim2Real camera %i
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+ExecStart=/usr/bin/bash "%h/.local/libexec/sim2real/camera" %i
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

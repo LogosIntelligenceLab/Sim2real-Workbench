@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_simulator</name>
+  <version>0.1.0</version>
+  <description>Native G1 MuJoCo simulator with Viser display and isolated ROS interface.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>robot_description</depend>
+  <depend>robot_common</depend>
+  <depend>robot_interfaces</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>libopencv-dev</depend>
+  <depend>opengl</depend>
+  <build_depend>pkg-config</build_depend>
+  <build_depend>libzmq3-dev</build_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

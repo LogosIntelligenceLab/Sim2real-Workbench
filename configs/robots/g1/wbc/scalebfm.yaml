@@ -1,0 +1,63 @@
+# ScaleBFM XL 22200, full-body mode 7, reference forcing.
+robot: g1
+workbench:
+  label: ScaleBFM XL
+  url: https://huggingface.co/WeishuaiZeng/ScaleBFM/tree/main/checkpoint/humanoid_transformer_xl
+rl_rate: 50
+robot_io: inline
+robot_interface: br0
+realtime: true
+safety:
+  enabled: true
+  max_orientation_error_rad: 1.0
+  confirm_s: 0.1
+control_status:
+  namespace: ''
+  rate_hz: 50
+controller_ros:
+  topic: /pico/controllers
+  stale_after_s: 0.5
+  reliable: true
+policies:
+  velocity:
+    backend: velocity
+    role: velocity
+    policy_config: ../../../../checkpoints/velocity/policy.yaml
+  scalebfm:
+    backend: scalebfm
+    role: tracking
+    policy_config: ../../../../checkpoints/scalebfm-xl-22200/policy.yaml
+    motion_backend: ros
+flow:
+  initial_state: passive
+  reference_policy: scalebfm
+  states:
+    passive:
+      type: passive
+      transitions:
+        fixstand:
+        - vr:x+y
+    fixstand:
+      type: stand
+      ramp_s: 2.0
+      transitions:
+        passive:
+        - vr:a+b+x+y
+        velocity:
+        - vr:y+b
+    velocity:
+      type: policy
+      policy: velocity
+      transitions:
+        passive:
+        - vr:a+b+x+y
+        scalebfm:
+        - vr:a+b
+    scalebfm:
+      type: policy
+      policy: scalebfm
+      transitions:
+        passive:
+        - vr:a+b+x+y
+        velocity:
+        - vr:y+b

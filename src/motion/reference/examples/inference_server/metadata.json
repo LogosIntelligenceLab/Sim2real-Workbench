@@ -1,0 +1,103 @@
+{
+  "protocol": "sim2real_g1_vla_v1",
+  "action_representation": "g1_revo2_chunk_xyyaw_absolute_z_stereo_left_v2",
+  "data_id": 0,
+  "stat_key": "0_g1_revo2_chunk_xyyaw_absolute_z_stereo_left_v2",
+  "fps": 30,
+  "state_dim": 88,
+  "action_shape": [
+    1,
+    30,
+    48
+  ],
+  "quaternion_order": "wxyz",
+  "joint_units": "rad",
+  "position_units": "m",
+  "root_z_mode": "absolute",
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "hand_joint_names": [
+    [
+      "left_thumb_proximal_joint",
+      "left_thumb_metacarpal_joint",
+      "left_index_proximal_joint",
+      "left_middle_proximal_joint",
+      "left_ring_proximal_joint",
+      "left_pinky_proximal_joint"
+    ],
+    [
+      "right_thumb_proximal_joint",
+      "right_thumb_metacarpal_joint",
+      "right_index_proximal_joint",
+      "right_middle_proximal_joint",
+      "right_ring_proximal_joint",
+      "right_pinky_proximal_joint"
+    ]
+  ],
+  "state_layout": [
+    "q29",
+    "dq29",
+    "angular_velocity_b3",
+    "projected_gravity_b3",
+    "left_q6",
+    "left_dq6",
+    "right_q6",
+    "right_dq6"
+  ],
+  "action_layout": [
+    "q29",
+    "heading_xy_absolute_z3",
+    "yaw_relative_wxyz4",
+    "left_q6",
+    "right_q6"
+  ],
+  "image_key": "observation.images.head_rgb",
+  "image_keys": [
+    "observation.images.head_rgb"
+  ],
+  "image_encoding": "jpeg_rgb",
+  "reference_history_len": 10,
+  "rtc": true,
+  "future_len": 30,
+  "rtc_action_shape": [
+    1,
+    30,
+    48
+  ],
+  "max_delay": 10,
+  "rtc_response_includes_prefix": true,
+  "rtc_prefix_field": "actions_prefix",
+  "rtc_delay_field": "delay",
+  "rtc_prefix_frame": "current request heading, current XY origin, absolute ground-relative Z",
+  "rtc_delay_units": "VLA sampling frames",
+  "rtc_committed_prefix": "preserve all 48 fields; normalize quaternion magnitude"
+}

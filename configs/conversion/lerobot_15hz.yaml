@@ -1,0 +1,5 @@
+label: {zh-CN: LeRobot · 15 Hz, en: LeRobot · 15 Hz}
+workers: 2
+settings:
+  fps: 15
+  video: {crf: 21, gop: 2}

@@ -1,0 +1,8 @@
+schema_version: 1
+robot: demo_bot
+backend: demo_planner
+rate_hz: 50
+transport: legacy_stream
+command_source: fixed
+command: [0.15, 0., 0.]
+allowed_targets: [simulator]

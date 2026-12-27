@@ -1,0 +1,8 @@
+files:
+  include/stark-sdk.h: d1d723c9b8ab5d82a3d63871a6520e3b9965a6ce940607f066f7223fcaa0c18a
+  linux-aarch64/libbc_stark_sdk.so: a64bba3cf93e3f32c7a790bd4fb9cf79814c5cb6c7aa50c942e97a68c1a955a5
+  linux-x86_64/libbc_stark_sdk.so: 013cad96259ca594e96429eeb2cfb2f9c69655563f809f17f301be3e88da454e
+sources:
+  aarch64: https://app.brainco.cn/universal/bc-stark-sdk/libs/v2.0.5/linux-arm64.zip
+  x86_64: https://app.brainco.cn/universal/bc-stark-sdk/libs/v2.0.5/linux.zip
+version: 2.0.5

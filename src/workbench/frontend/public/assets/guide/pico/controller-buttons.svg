@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <title>Controller layout</title>
+  <rect width="600" height="340" fill="#edf3fa"/>
+  <defs>
+    <g id="pad" stroke="#526781" stroke-width="3">
+      <path fill="white" d="M-75 3Q-70 -70 0 -70T75 3L51 142Q47 172 14 170H-4Q-30 170 -36 142Z"/>
+      <ellipse rx="75" ry="70" fill="#f9fcff"/>
+      <g fill="#334963" stroke="none">
+        <circle cx="-32" cy="-22" r="23"/><circle cx="21" cy="-28" r="16"/><circle cx="41" cy="7" r="16"/>
+        <circle cx="-36" cy="20" r="9"/><circle cx="-8" cy="42" r="9"/>
+      </g>
+      <circle cx="-32" cy="-22" r="16" fill="none" stroke="#99b5d1"/>
+      <path d="M59 66l-8 49" stroke="#2264cf" stroke-width="11" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#pad" transform="translate(175 116)"/>
+  <use href="#pad" transform="translate(425 116) scale(-1 1)"/>
+  <path d="M124 94H56M129 136H56M157 158L113 198H56M470 136H548M370 204H548M425 45V25H548" stroke="#2463c7" stroke-width="2" fill="none"/>
+  <g fill="#2264cf">
+    <circle cx="50" cy="94" r="17"/><circle cx="50" cy="136" r="17"/><circle cx="50" cy="198" r="17"/>
+    <circle cx="548" cy="136" r="17"/><circle cx="548" cy="204" r="17"/><circle cx="548" cy="25" r="17"/>
+  </g>
+  <g font-family="sans-serif" font-size="19" text-anchor="middle" font-weight="bold" fill="white">
+    <text x="196" y="95">Y</text><text x="216" y="130">X</text><text x="404" y="95">B</text><text x="384" y="130">A</text>
+    <text x="50" y="101">1</text><text x="50" y="143">2</text><text x="50" y="205">3</text>
+    <text x="548" y="143">4</text><text x="548" y="211">5</text><text x="548" y="32">6</text>
+    <text x="186" y="253" fill="#526781">L</text><text x="414" y="253" fill="#526781">R</text>
+  </g>
+</svg>

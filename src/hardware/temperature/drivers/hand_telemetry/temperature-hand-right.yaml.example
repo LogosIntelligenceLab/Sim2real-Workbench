@@ -1,0 +1,4 @@
+name: right_hand
+topic_prefix: /hand/right
+side: right
+status_timeout_s: 3

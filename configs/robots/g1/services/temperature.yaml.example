@@ -1,0 +1,11 @@
+check_hz: 10
+state_timeout_s: 1
+startup_timeout_s: 60
+alarm: {enabled: true, voice: true, repeat_s: 10}
+logging: {enabled: true, frequency_hz: 1}
+sources:
+  body:
+    driver: profile
+    label: {zh-CN: 机身, en: body}
+    thresholds:
+      joint_motor: {warn_above_c: 90, clear_below_c: 85}

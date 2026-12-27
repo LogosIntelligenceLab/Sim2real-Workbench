@@ -1,0 +1,24 @@
+# Static device/configuration snapshot; transient-local, refreshed on reconnect.
+std_msgs/Header header
+string name
+string stream_id
+string serial_number
+uint8 hardware_type
+string firmware_version
+string hardware_version
+string port
+uint32 baudrate
+uint8 slave_id
+string[] joint_names
+float32[] position_min_rad
+float32[] position_max_rad
+float32[] speed_max_rad_s
+float32[] current_max_ma
+float32[] protected_current_ma
+bool tactile_supported
+bool tactile_published
+string[] supported_feedback
+string sdk_version
+string position_raw_units
+string speed_raw_units
+string current_raw_units

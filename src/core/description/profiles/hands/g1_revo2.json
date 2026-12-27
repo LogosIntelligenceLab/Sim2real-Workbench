@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "robot": "g1",
+  "body_asset": "g1_29dof",
+  "asset": "g1_29dof_revo2",
+  "simulation_model": "models/g1/simulation/empty.xml",
+  "scene_model": "models/g1/simulation/scene_001.xml",
+  "legacy_default": true,
+  "device": "revo2"
+}

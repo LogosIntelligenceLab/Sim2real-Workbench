@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pattern_camera</name>
+  <version>0.1.0</version>
+  <description>Hardware-free RGB example for the robot_camera driver API.</description>
+  <maintainer email="maintainer@example.com">Project Maintainers</maintainer>
+  <license>LicenseRef-Pending</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>robot_camera</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

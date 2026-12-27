@@ -1,0 +1,21 @@
+schema_version: 1
+robot: g1
+instance: g1
+ros_domain_id: 0
+ports:
+  workbench: 8090
+  reference_viewer: 8081
+  smpl_viewer: 8083
+  simulator_viewer: 8080
+  simulator_state: 15590
+  simulator_command: 15591
+  simulator_control: 15592
+  camera_viewer: 8082
+reference_config: reference.yaml
+retarget_config: retarget/gmr.json
+wbc_config: wbc/mimiclite_v1_1.yaml
+planner_config: planner/motionplanner.yaml
+workbench:
+  default_input: vr
+  inputs:
+    vr: {label: PICO, pico_guide: true}

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_hardware</name>
+  <version>0.1.0</version>
+  <description>Shared driver registration and discovery for hardware bridges.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>LicenseRef-Pending</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <build_export_depend>nlohmann-json-dev</build_export_depend>
+  <test_depend>nlohmann-json-dev</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

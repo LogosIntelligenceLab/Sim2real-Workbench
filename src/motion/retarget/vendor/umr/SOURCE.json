@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/hanyang9/UMR",
+  "commit": "d1cdaedaf67a827198da71c5fa831f48b2e51f91",
+  "sha256": {
+    "LICENSE": "7976e004a50466e0ac0c03dac800ac78dd3d4aa483f0545a04e98deb9150b8ee",
+    "robot_configs/humanoid_retarget_unitree_g1_example.json": "233e7173edaf20b41bde79042e230d635ef3bd9cee220407400d5a5f82b2ced9",
+    "scripts/build_correspondence_ae_dataset.py": "b5661f1ad0deac9998cae7bb5bd10144ca34dabe860daf488867f1e06df326b7",
+    "scripts/mujoco_geom_surface.py": "90ee2f2a05e7bcfec22812a5681344b08f75351d1323a0ed263bc4ca9194b877",
+    "scripts/mujoco_point_cloud_center.py": "c96a941073e5aa18265e999af2497b4b5a24703ad7081de9b16ecc701f5ea3c6",
+    "scripts/nr_source.py": "3d18269fd91ac20109fc8167218746a89e05ae85331016c5daf7b1cc95f9de1b",
+    "scripts/retarget_body_segment_surface.py": "d9b918f06f769ceb8acc42a726fa105d64947fa2f7c9fb5da0e7687161ab4a84",
+    "scripts/smplx_model_loader.py": "5e83416e7cc2b6f76c8109ec62460f5a5fb5f55af4e219e96a0519791c8cc2fd",
+    "scripts/soma_source.py": "25425fde6b77a260acfed8c9d39d14298bc99b004aa62be9fc6c8487cc24e817",
+    "scripts/source_self_contact.py": "4e4afc770f868eae536d322ccd0c1d52ba65a385dc0dad6fd1f58f2c19d66985",
+    "scripts/surface_sampling.py": "4642f3df151a1f8bddfec735299f87cd4abac8adb1796f0454e4a1223af77454",
+    "scripts/train_correspondence_template_residual_ae.py": "90cb6e79f869fc424dad57252604fe33e8b2317f638a1cab63475d3b280d0df6"
+  }
+}

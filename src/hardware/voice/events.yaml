@@ -1,0 +1,49 @@
+# Each group declares scheduling policy and localized messages.
+- group: wbc
+  priority: 20
+  ttl_ms: 2500
+  suffix_if:
+    paused: ["跟随已暂停。", " Tracking paused."]
+  messages:
+    wbc.passive: ["进入阻尼模式。", "Entering damping mode."]
+    wbc.fixstand: ["进入固定站姿模式。", "Entering fixed stance mode."]
+    wbc.velocity: ["进入速度控制模式。", "Entering velocity control mode."]
+    wbc.tracking: ["进入遥操作模式。", "Entering teleoperation mode."]
+    wbc.playback: ["进入动作播放模式。", "Entering motion playback mode."]
+    wbc.paused: ["跟随已暂停。", "Tracking paused."]
+    wbc.resumed: ["跟随已恢复。", "Tracking resumed."]
+- group: reference
+  priority: 30
+  ttl_ms: 2000
+  messages:
+    reference.paused: ["已暂停。", "Paused."]
+    reference.resumed: ["已恢复。", "Resumed."]
+    reference.interrupted: ["已中断。", "Reference input interrupted."]
+- priority: 20
+  ttl_ms: 3000
+  messages:
+    reference.calibrated: ["地面已校准。", "Ground calibrated."]
+- priority: 10
+  ttl_ms: 4500
+  numbers: [count]
+  messages:
+    record.ready: ["采集就绪。", "Ready to record."]
+    record.start: ["开始第{count}条。", "Recording episode {count}."]
+    record.saved: ["已保存。", "Episode saved."]
+    record.discarded: ["已丢弃。", "Episode discarded."]
+    record.done: ["采集完成，共{count}条。", "Recording complete. Total episodes saved: {count}."]
+    record.stopped: ["采集停止，共{count}条。", "Recording stopped. Total episodes saved: {count}."]
+- group: temperature
+  scope: source
+  priority: 100
+  ttl_ms: 3000
+  labels: [joint, device]
+  numbers: [degrees]
+  messages:
+    temperature.high: ["{joint}高温，{degrees}度", "High temperature. {joint}, {degrees} degrees Celsius."]
+    temperature.multiple: ["多处高温，{joint}高温，{degrees}度", "Multiple components overheating. {joint}, {degrees} degrees Celsius."]
+    temperature.interrupted: ["温度监测中断", "Temperature monitoring interrupted."]
+    temperature.unavailable: ["温度数据未就绪", "Temperature data unavailable."]
+    temperature.source_interrupted: ["{device}温度监测中断", "Temperature monitoring interrupted for {device}."]
+    temperature.source_unavailable: ["{device}温度数据未就绪", "Temperature data unavailable for {device}."]
+    temperature.clear: null

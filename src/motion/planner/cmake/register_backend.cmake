@@ -1,0 +1,7 @@
+function(robot_planner_register_backend id target)
+  if("${id}" MATCHES "^(g1_reference_replay_v1|reference_replay_v1)$")
+    message(FATAL_ERROR "Reserved Planner backend: ${id}")
+  endif()
+  target_link_libraries("${target}" PRIVATE robot_planner::planner_core)
+  robot_common_register_backend(robot_planner "${id}" "${target}")
+endfunction()

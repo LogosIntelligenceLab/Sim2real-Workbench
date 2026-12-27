@@ -1,0 +1,4 @@
+serial: REPLACE_WITH_LEFT_HAND_SERIAL
+slave_id: 126
+baudrate: 460800
+device_glob: /dev/ttyCH343USB*

@@ -1,0 +1,14 @@
+[Unit]
+Description=Sim2Real hand %i bridge
+Conflicts=robot-policy-deploy-hand@%i.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+ExecStart=/usr/bin/bash "%h/.local/libexec/sim2real/hand" %i
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

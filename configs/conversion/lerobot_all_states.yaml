@@ -1,0 +1,4 @@
+label: {zh-CN: LeRobot · 全部控制状态（含暂停）, en: LeRobot · All control states (including pauses)}
+workers: 2
+settings:
+  selection: null

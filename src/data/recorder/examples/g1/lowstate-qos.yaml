@@ -1,0 +1,6 @@
+# For manual ros2 bag record. Match episode_recorder's raw state subscription.
+/lowstate:
+  history: keep_last
+  depth: 256
+  reliability: best_effort
+  durability: volatile

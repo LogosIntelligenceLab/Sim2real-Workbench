@@ -1,0 +1,8 @@
+schema_version: 1
+robot: g1
+initial_mode: planner
+planner_only: true
+planner_config: ../../../../planner/examples/g1/replay.yaml
+publish_hz: 50
+history_capacity: 512
+transition_s: 0.5

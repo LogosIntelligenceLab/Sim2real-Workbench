@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "robot": "demo_bot",
+  "label": "Demo Bot",
+  "vendor": "demo",
+  "asset": "demo_bot_2dof",
+  "root_body": "base",
+  "root_joint": "floating_base_joint",
+  "support_height": 2.4,
+  "joints": [
+    "hip_joint",
+    "knee_joint"
+  ],
+  "motor_ids": [
+    0,
+    1
+  ],
+  "driver": "demo_loopback",
+  "dataset_export": true,
+  "voice_provider": "demo_bot/demo_voice",
+  "temperature_provider": "demo_temperature",
+  "simulation_model": "simulation.xml",
+  "planner_config": "planner.yaml",
+  "vla_config": "vla.yaml",
+  "wbc_config": "wbc.yaml",
+  "reference_config": "reference.yaml",
+  "retarget_config": "retarget.json"
+}

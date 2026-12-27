@@ -1,0 +1,83 @@
+# Robot training features; human pose is not exported. Intermediate adapter fields are never exported as columns.
+schema_version: 2
+schema: compact_v1
+fps: 30
+max_age_s: 0.2
+image_size: null  # Preserve each camera's original H,W; no cropping or resizing.
+selection:
+  state_source: control_status
+  states: [wbc]  # All nonempty FSM states except passive, fixstand and velocity.
+  pause_fields: [control_status.policy_paused, human_aligned.paused]
+sources:
+  control_status:
+    topics: {real: /control/status, sim: /sim/control/status}
+    adapter: archive
+    output: control.status
+    required: true
+  body_state:
+    topics: {real: /lowstate, sim: /sim/robot/state}
+    adapters: {real: lowstate, sim: robot_state}
+    output: robot.state
+    required: true
+  reference:
+    topics: {real: /robot/reference, sim: /robot/reference}
+    adapter: reference
+    output: robot.reference
+    required: true
+  human_aligned:
+    topics: {real: /robot/body, sim: /robot/body}
+    adapter: human_aligned
+    output: human.aligned
+    required: false  # Planner recordings have no aligned human pose.
+  left_state:
+    topics: {real: /hand/left/state, sim: /sim/hand/left/state}
+    adapter: hand_state
+    output: robot.hands.left.state
+    requires_hands: true
+    required: true
+  right_state:
+    topics: {real: /hand/right/state, sim: /sim/hand/right/state}
+    adapter: hand_state
+    output: robot.hands.right.state
+    requires_hands: true
+    required: true
+  head_rgb:
+    topics: {real: /camera/head_rgb/image_raw/compressed, sim: /sim/camera/head_rgb/image_raw/compressed}
+    adapter: image
+    output: camera.head_rgb
+    required: true
+  left_wrist_rgb:
+    topics: {real: /camera/left_wrist_rgb/image_raw/compressed, sim: null}
+    adapter: image
+    output: camera.left_wrist_rgb
+    required: false  # Absent in simulation and older recordings; reported as missing.
+  right_wrist_rgb:
+    topics: {real: /camera/right_wrist_rgb/image_raw/compressed, sim: null}
+    adapter: image
+    output: camera.right_wrist_rgb
+    required: false  # Absent in simulation and older recordings; reported as missing.
+outputs:
+  action:
+    - robot.reference.joint_pos
+    - robot.reference.root_pos_w
+    - robot.reference.root_quat_wxyz
+    - robot.reference.left_joint_pos
+    - robot.reference.right_joint_pos
+  observation.state:
+    # 88 local-state components; omit the world-frame root quaternion for VLA.
+    - robot.state.joint_pos
+    - robot.state.joint_vel
+    - robot.state.base_ang_vel_b
+    - robot.state.projected_gravity_b
+    - robot.hands.left.state.joint_pos
+    - robot.hands.left.state.joint_vel
+    - robot.hands.right.state.joint_pos
+    - robot.hands.right.state.joint_vel
+  observation.images.head_rgb:
+    - camera.head_rgb
+  observation.images.left_wrist_rgb:
+    - camera.left_wrist_rgb
+  observation.images.right_wrist_rgb:
+    - camera.right_wrist_rgb
+  recording.paused:
+    - human.aligned.paused

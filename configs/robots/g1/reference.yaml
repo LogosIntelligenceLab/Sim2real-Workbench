@@ -1,0 +1,62 @@
+schema_version: 1
+robot: g1
+initial_mode: retarget
+vla_configs:
+  robot: inference/robot.yaml
+  simulator: inference/simulator.yaml
+retarget_config: retarget/gmr.json
+planner_config: planner/motionplanner.yaml
+publish_hz: 50
+retarget_hz: 50
+pico_buffer:
+  enabled: true
+  auto_resume_after_outage: true
+  latest_frame: true
+  direct_resume: true
+  delay_ms: 40
+  recovery_ms: 300
+  max_recovery_distance_m: 0.25
+  max_recovery_angle_deg: 45
+  recovery_speed_m_s: 0.5
+  recovery_speed_deg_s: 90
+history_capacity: 512
+transition_s: 0.5
+python:
+  endpoint: tcp://127.0.0.1:15620
+  timeout_s: 2.0
+  instruction: ""
+standing_pose:
+  # VLA reset is independent of the selected Planner and of the first takeover pose.
+  transition_s: 2.0
+  # MimicLite FixStand defaults; grounded with the G1 model's foot collision capsules.
+  root_height: 0.7570216
+  joint_pos:
+    left_hip_pitch_joint: -0.312
+    left_hip_roll_joint: 0.0
+    left_hip_yaw_joint: 0.0
+    left_knee_joint: 0.669
+    left_ankle_pitch_joint: -0.363
+    left_ankle_roll_joint: 0.0
+    right_hip_pitch_joint: -0.312
+    right_hip_roll_joint: 0.0
+    right_hip_yaw_joint: 0.0
+    right_knee_joint: 0.669
+    right_ankle_pitch_joint: -0.363
+    right_ankle_roll_joint: 0.0
+    waist_yaw_joint: 0.0
+    waist_roll_joint: 0.0
+    waist_pitch_joint: 0.0
+    left_shoulder_pitch_joint: 0.2
+    left_shoulder_roll_joint: 0.2
+    left_shoulder_yaw_joint: 0.0
+    left_elbow_joint: 0.6
+    left_wrist_roll_joint: 0.0
+    left_wrist_pitch_joint: 0.0
+    left_wrist_yaw_joint: 0.0
+    right_shoulder_pitch_joint: 0.2
+    right_shoulder_roll_joint: -0.2
+    right_shoulder_yaw_joint: 0.0
+    right_elbow_joint: 0.6
+    right_wrist_roll_joint: 0.0
+    right_wrist_pitch_joint: 0.0
+    right_wrist_yaw_joint: 0.0

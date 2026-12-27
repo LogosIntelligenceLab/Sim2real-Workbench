@@ -1,0 +1,20 @@
+schema_version: 1
+robot: demo_bot
+instance: demo_bot
+robot_interface: lo
+ros_domain_id: 193
+ports:
+  workbench: 19090
+  reference_viewer: 19081
+  smpl_viewer: 19083
+  simulator_viewer: 19080
+  simulator_state: 19590
+  simulator_command: 19591
+  simulator_control: 19592
+  camera_viewer: 19082
+# Motion modules come from this package's registered body.
+workbench:
+  default_input: vr
+  inputs:
+    vr: {label: PICO}
+    body: {label: 标准人体 · ROS}

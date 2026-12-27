@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(two_axis_hand LANGUAGES CXX)
+find_package(ament_cmake REQUIRED)
+find_package(robot_hand REQUIRED)
+add_library(two_axis_plugin MODULE driver.cpp)
+robot_hand_register_driver(two_axis two_axis_plugin)
+ament_package()

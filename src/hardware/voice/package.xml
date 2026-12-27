@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_voice</name>
+  <version>0.1.0</version>
+  <description>Host-local semantic speech broker and bilingual event catalog.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

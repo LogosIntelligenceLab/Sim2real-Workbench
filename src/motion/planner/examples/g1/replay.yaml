@@ -1,0 +1,13 @@
+schema_version: 1
+robot: g1
+backend: g1_reference_replay_v1
+planner_only: true
+artifact: standing.txt
+rate_hz: 50
+transport: legacy_stream
+command_source: fixed
+command: [0, 0, 0]
+allowed_targets: [simulator]
+workbench:
+  label: Replay · 合成站姿
+  label_en: Replay · Synthetic stance

@@ -1,0 +1,9 @@
+# Use this robot's declared package/executable, or override with another provider.
+driver: profile
+# Optional path relative to this file. By default look for voice-<executable>.yaml
+# next to this file, then in the provider's installed templates.
+driver_config: null
+queue_limit: 16
+startup_timeout_s: 10
+response_timeout_s: 4
+retry_s: 1

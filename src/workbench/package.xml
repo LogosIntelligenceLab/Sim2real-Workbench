@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_workbench</name><version>0.1.0</version>
+  <description>Native C++ collection workbench and task supervisor</description>
+  <maintainer email="maintainer@example.com">Robot team</maintainer><license>Apache-2.0</license><license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>robot_description</depend>
+  <depend>nlohmann-json-dev</depend>
+  <depend>rclcpp</depend>
+  <depend>robot_interfaces</depend>
+  <depend>std_msgs</depend>
+  <depend>yaml-cpp</depend>
+  <depend>robot_common</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

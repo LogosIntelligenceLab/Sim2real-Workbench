@@ -1,0 +1,48 @@
+--- a/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.cpp
++++ b/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.cpp
+@@ -192,6 +192,7 @@
+             m_connectDevice[model.m_uid].m_dataBuffer = m_tempTcpMap[tempIndex].m_dataBuffer;
+             m_connectDevice[model.m_uid].m_paddingState = m_tempTcpMap[tempIndex].m_paddingState;
+             m_connectDevice[model.m_uid].m_paddingLength = m_tempTcpMap[tempIndex].m_paddingLength;
++            m_connectDevice[model.m_uid].m_currentHeartBeatTime = m_tempTcpMap[tempIndex].m_currentHeartBeatTime;
+             m_connectDevice[model.m_uid].setConnection(m_tempTcpMap[tempIndex].m_tcpPtr);
+             m_tempTcpMap[tempIndex].setDisconnection();
+         }
+@@ -216,15 +217,23 @@
+         }
+         else
+         {
++            auto* previousSocket = m_connectDevice[sn].m_tcpPtr;
+             m_connectDevice[sn].setDisconnection();
++            if (previousSocket) {
++                previousSocket->abort();
++                previousSocket->deleteLater();
++            }
+             // Promotion runs after readyRead finishes. Preserve any partial frame.
+             m_connectDevice[sn].m_dataBuffer = m_tempTcpMap[tempIndex].m_dataBuffer;
+             m_connectDevice[sn].m_paddingState = m_tempTcpMap[tempIndex].m_paddingState;
+             m_connectDevice[sn].m_paddingLength = m_tempTcpMap[tempIndex].m_paddingLength;
++            m_connectDevice[sn].m_currentHeartBeatTime = m_tempTcpMap[tempIndex].m_currentHeartBeatTime;
+             m_connectDevice[sn].setConnection(m_tempTcpMap[tempIndex].m_tcpPtr);
+             m_tempTcpMap[tempIndex].setDisconnection();
+         }
+     }
++    // Promotion is queued after readyRead; the temporary receiver is now unused.
++    m_tempTcpMap.remove(tempIndex);
+ }
+ 
+ void DevConnSDK::TcpServerWorker::onSendUserMessage(QString uid, QByteArray data)
+@@ -294,8 +303,13 @@
+         if(m_connectDevice[uid].m_tcpPtr)
+         {
+             qDebug() << uid << "remove tcp." << Qt::endl;
++            auto* socket = m_connectDevice[uid].m_tcpPtr;
+             m_connectDevice[uid].setDisconnection();
+             m_connectDevice[uid].m_tcpPtr = nullptr;
++            // Dropping readyRead alone leaves an established socket accumulating
++            // frames forever. Close it so the headset can reconnect.
++            socket->abort();
++            socket->deleteLater();
+         }
+         m_connectDevice.remove(uid);
+         qDebug() << uid << " disconnect." << Qt::endl;

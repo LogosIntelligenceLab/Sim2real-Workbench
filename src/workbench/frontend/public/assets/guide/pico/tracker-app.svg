@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <title>Height and paired trackers</title>
+  <rect width="600" height="340" fill="#edf3fa"/>
+  <g fill="#526781">
+    <circle cx="156" cy="72" r="24"/>
+    <path d="M145 103Q125 103 120 121L105 190H121L132 142L137 172L132 282H151L156 196L161 282H180L175 172L180 142L191 190H207L192 121Q187 103 167 103Z"/>
+  </g>
+  <path d="M92 48H56V282H92M125 255H154M158 255H187" fill="none" stroke="#2264cf" stroke-width="5"/>
+  <rect x="262" y="43" width="283" height="235" rx="22" fill="white"/>
+  <path d="M285 119H520M285 191H520" stroke="#d5e0ee" stroke-width="2"/>
+  <g font-family="sans-serif" font-size="25" fill="#243c58">
+    <text x="294" y="90">↕</text><text x="358" y="89">___ cm</text>
+    <text x="294" y="163">L</text><text x="294" y="237">R</text>
+    <text x="348" y="163">Tracker</text><text x="348" y="237">Tracker</text>
+  </g>
+  <g fill="#07876d"><circle cx="496" cy="155" r="17"/><circle cx="496" cy="229" r="17"/></g>
+  <path fill="none" stroke="white" stroke-width="4" d="M488 155l6 6 11 -13M488 229l6 6 11 -13"/>
+</svg>

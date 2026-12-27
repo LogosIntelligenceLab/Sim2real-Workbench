@@ -1,0 +1,44 @@
+dialog.conversion-dialog {
+  width:min(492px, calc(100vw - 28px)); max-height:92dvh; padding:24px;
+  overflow:auto; overscroll-behavior:contain;
+}
+.conversion-dialog > header,.conversion-dialog footer,.conversion-prompt,.conversion-source {
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+}
+.conversion-dialog > header {margin-bottom:20px}
+.conversion-dialog h2 {font-weight:600;font-size:20px;margin:0}
+.conversion-close,.conversion-prompt button {border:none;background:transparent;padding:3px;color:var(--muted)}
+.conversion-close {display:flex;border-radius:6px}
+.conversion-close:hover {background:#eeeef0}
+.conversion-dialog form > label,.conversion-dialog > label,.conversion-prompt,.conversion-dialog .directory-field-label {
+  display:block;font-size:13px;color:#54545b;font-weight:500;margin:16px 0 7px;
+}
+.conversion-dialog .conversion-prompt {display:flex;flex-wrap:wrap;gap:3px}
+.conversion-prompt button {font-size:12px;text-decoration:underline;padding:0}
+.conversion-dialog select,.conversion-dialog textarea,.conversion-dialog input:not([type=checkbox]){
+  border:1px solid #dcdce0; color:var(--accent); background:#fff; padding:9px 11px;
+  border-radius:8px; width:100%; font-size:14px; min-width:0; font-weight:400;
+}
+.conversion-dialog label select,.conversion-dialog label input:not([type=checkbox]) {display:block;margin-top:7px}
+.conversion-dialog textarea {display:block;line-height:1.5;resize:vertical}
+.conversion-dialog .directory-field {margin:0}
+.conversion-dialog .directory-field > div {padding:7px 10px}
+.conversion-dialog .directory-field code {line-height:1.5}
+.conversion-dialog .conversion-source .button {flex-shrink:0;min-height:38px}
+.conversion-episodes {margin-top:12px;border-radius:9px;border:1px solid #dedee2;overflow:hidden}
+.conversion-rows {max-height:clamp(84px,18dvh,178px);overflow:auto;overscroll-behavior:contain}
+.conversion-episodes label {display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13px;padding:9px 12px}
+.conversion-episodes input {accent-color:var(--accent);margin:0;width:15px;height:15px}
+.conversion-all {background:#f5f5f7;border-bottom:1px solid var(--border);font-weight:500}
+.conversion-rows label:hover {background:#f8f8fa}
+.conversion-episodes span {margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.conversion-dialog footer {justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.conversion-job .export-result {padding:0}
+.conversion-progress {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;font-variant-numeric:tabular-nums}
+.conversion-progress progress {width:100%;height:10px;accent-color:var(--accent)}
+@media(max-width:520px){
+  dialog.conversion-dialog {padding:16px}
+  .conversion-dialog footer .button {font-size:13px;padding:8px 12px}
+}
+.conversion-dialog .directory-field code {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.conversion-job .export-result > code {display:block;overflow-wrap:anywhere;font-size:12px;margin:10px 0}

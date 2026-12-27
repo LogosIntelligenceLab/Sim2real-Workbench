@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_description</name>
+  <version>0.1.0</version>
+  <description>Robot profile discovery, body contracts and MuJoCo assets.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>yaml-cpp</depend>
+  <depend>nlohmann-json-dev</depend>
+  <exec_depend>robot_common</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

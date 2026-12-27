@@ -1,0 +1,7 @@
+schema_version: 1
+robot: demo_bot
+protocol: demo_vision
+joint_names: [hip_joint, knee_joint]
+allowed_targets: [simulator]
+instruction: follow
+hand_id: two_axis

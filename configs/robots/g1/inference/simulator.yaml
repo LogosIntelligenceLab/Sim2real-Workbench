@@ -1,0 +1,31 @@
+schema_version: 1
+robot: g1
+protocol: sim2real_g1_vla_v1
+allowed_targets: [simulator]
+workbench:
+  label: G1 · Simulation
+# Workbench VLA on the G1 simulator.
+host: 127.0.0.1
+port: 10093
+timeout_s: 30
+max_age_s: 0.3
+max_skew_s: 0.2
+state_format: robot_state
+state_topic: /sim/robot/state
+image_topic: /sim/camera/head_rgb/image_raw/compressed
+enable_rtc: true
+rtc_execution_steps: 15
+rtc_prefix_steps: 6
+
+# Model wire order. Physical joints and limits come from the selected assembly.
+io:
+  representation: g1_revo2_chunk_xyyaw_absolute_z_stereo_left_v2
+  root_frame: heading_xy_absolute_z
+  hands: revo2
+  missing_hands: zeros
+  images: [observation.images.head_rgb, observation.images.left_wrist_rgb, observation.images.right_wrist_rgb]
+  instruction: true
+  history: 10
+  inputs: [body.joint_pos, body.joint_vel, body.angular_velocity, body.projected_gravity,
+           left_hand.joint_pos, left_hand.joint_vel, right_hand.joint_pos, right_hand.joint_vel]
+  outputs: [body.joint_pos, root.position, root.orientation, left_hand.joint_pos, right_hand.joint_pos]

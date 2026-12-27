@@ -1,0 +1,8 @@
+# "runtime" uses SIM2REAL_ROBOT_INTERFACE from the robot instance.
+interface: runtime
+domain_id: 0
+timeout_s: 2.0
+# G1 SDK example uses speaker 0 for Chinese and 1 for English.
+speakers:
+  zh-CN: 0
+  en: 1

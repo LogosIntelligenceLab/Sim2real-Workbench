@@ -1,0 +1,32 @@
+--- a/DeviceConnectionManager/Model/tcpconnectionmodel.cpp
++++ b/DeviceConnectionManager/Model/tcpconnectionmodel.cpp
+@@ -369,2 +369,3 @@
+                 QString uid = msgStr.split("|")[0];
++                m_uid = uid;
+                 qDebug() << "temporary device model recive tcp connect msg, sn: " <<  uid << Qt::endl;
+--- a/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.cpp
++++ b/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.cpp
+@@ -162,5 +162,8 @@
+     m_tempTcpMap[uuid].m_uuid = uuid;
++    m_tempTcpMap[uuid].m_connectHandler = m_managerHandler->m_connectEventHandler;
++    m_tempTcpMap[uuid].m_connectHandlerInQt = m_managerHandler->m_connectEventHandlerInQt;
+     m_tempTcpMap[uuid].setConnection(tcpSocket);
+     connect(&m_tempTcpMap[uuid], SIGNAL(snSettedSignal(const QString&, const QString&)),
+-            this, SLOT(onNewTcpDeviceConfirmed(const QString&, const QString&)), Qt::UniqueConnection);
++            this, SLOT(onNewTcpDeviceConfirmed(const QString&, const QString&)),
++            Qt::ConnectionType(Qt::QueuedConnection | Qt::UniqueConnection));
+ }
+@@ -187,2 +190,6 @@
+             qDebug() << "new tcp connect device ddd to map: " << sn << Qt::endl;
++            // Promotion runs after readyRead finishes. Preserve any partial frame.
++            m_connectDevice[model.m_uid].m_dataBuffer = m_tempTcpMap[tempIndex].m_dataBuffer;
++            m_connectDevice[model.m_uid].m_paddingState = m_tempTcpMap[tempIndex].m_paddingState;
++            m_connectDevice[model.m_uid].m_paddingLength = m_tempTcpMap[tempIndex].m_paddingLength;
+             m_connectDevice[model.m_uid].setConnection(m_tempTcpMap[tempIndex].m_tcpPtr);
+@@ -212,2 +219,6 @@
+             m_connectDevice[sn].setDisconnection();
++            // Promotion runs after readyRead finishes. Preserve any partial frame.
++            m_connectDevice[sn].m_dataBuffer = m_tempTcpMap[tempIndex].m_dataBuffer;
++            m_connectDevice[sn].m_paddingState = m_tempTcpMap[tempIndex].m_paddingState;
++            m_connectDevice[sn].m_paddingLength = m_tempTcpMap[tempIndex].m_paddingLength;
+             m_connectDevice[sn].setConnection(m_tempTcpMap[tempIndex].m_tcpPtr);

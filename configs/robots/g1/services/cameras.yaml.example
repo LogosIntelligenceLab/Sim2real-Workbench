@@ -1,0 +1,21 @@
+# Map ROS camera IDs to installed drivers. Keep one entry per device.
+# Values may be literal paths or reference runtime.env as shown below.
+head_rgb:
+  driver: sv1
+  device: ${SIM2REAL_CAMERA_DEVICE}
+  driver_options: camera-sv1.yaml
+  width: 1856
+  height: 800
+  fps: 30
+left_wrist_rgb:
+  driver: uvc
+  device: ${SIM2REAL_LEFT_WRIST_CAMERA_DEVICE}
+  width: 1280
+  height: 720
+  fps: 30
+right_wrist_rgb:
+  driver: uvc
+  device: ${SIM2REAL_RIGHT_WRIST_CAMERA_DEVICE}
+  width: 1280
+  height: 720
+  fps: 30

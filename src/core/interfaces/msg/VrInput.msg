@@ -1,0 +1,30 @@
+std_msgs/Header header
+string stream_id
+uint64 sequence
+uint64 sample_timestamp_ns
+uint64 read_timestamp_ns
+float32[2] left_axis
+float32[2] right_axis
+float32 left_trigger
+float32 right_trigger
+float32 left_grip
+float32 right_grip
+bool a
+bool b
+bool x
+bool y
+bool left_menu
+bool right_menu
+bool left_axis_click
+bool right_axis_click
+# Optional source poses; controls remain usable by existing VrInput consumers.
+# read_timestamp_ns is monotonic packet reception; receive_timestamp_ns is Unix reception.
+uint64 receive_timestamp_ns
+string device_id
+uint64 dropped_packets
+bool left_valid
+bool right_valid
+bool left_pose_valid
+bool right_pose_valid
+float64[7] left_pose
+float64[7] right_pose

@@ -1,0 +1,19 @@
+check_hz: 10
+state_timeout_s: 1
+startup_timeout_s: 5
+alarm: {enabled: true, voice: false, repeat_s: 10}
+logging: {enabled: false}
+sources:
+  body:
+    driver: profile
+    label: {zh-CN: 机身, en: body}
+    # Synthetic test data only. Replace these limits for each physical device.
+    thresholds:
+      board: {warn_above_c: 50, clear_below_c: 45}
+      motor: {warn_above_c: 60, clear_below_c: 55}
+  tool:
+    driver: hand_telemetry
+    driver_config: temperature-hand-left.yaml
+    label: {zh-CN: 左手, en: left hand}
+    thresholds:
+      hand: {warn_above_c: 40, clear_below_c: 35}

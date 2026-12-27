@@ -1,0 +1,169 @@
+--- a/DeviceConnectionManager/Manage/Manage_global.h
++++ b/DeviceConnectionManager/Manage/Manage_global.h
+@@ -15,3 +15,3 @@
+ #define BROADCAST_UDP_PORT 29888
+-#define BROADCAST_MEADIA_SERVER_INTERVAL 5000 //ms
++#define BROADCAST_MEADIA_SERVER_INTERVAL 500 //ms
+
+--- a/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.h
++++ b/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.h
+@@ -6,3 +6,3 @@
+ #include <QTimer>
+-#include <QUdpSocket>
++#include <functional>
+ #include <QTcpServer>
+@@ -29,2 +29,4 @@
+     void run() override;
++    void serve(const QHostAddress& address, int tcpPort, int udpPort,
++               const std::function<QStringList()>& localAddresses);
+
+@@ -33,3 +35,2 @@
+     void onCheckConnection();
+-    void onBraodCastTCPServer();
+     void onNewTcpConnection();
+@@ -48,4 +49,2 @@
+     QMap<QString, TCPConnectionModel>  m_tempTcpMap;
+-    QUdpSocket*                        m_broadCastUdp;
+-    QTimer*                            m_tcpBroadcastTimer;
+     QTimer*                            m_connectCheckTimer;
+--- a/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.cpp
++++ b/DeviceConnectionManager/Manage/TCPConnectionManage/tcpserverworker.cpp
+@@ -2,2 +2,4 @@
+ #include <QUuid>
++#include <QUdpSocket>
++#include <QNetworkProxy>
+ #include <QSettings>
+@@ -12,4 +14,2 @@
+     m_tcpServer = nullptr;
+-    m_broadCastUdp = nullptr;
+-    m_tcpBroadcastTimer = nullptr;
+     m_connectCheckTimer = nullptr;
+@@ -33,15 +33,2 @@
+
+-    if(m_broadCastUdp)
+-    {
+-        delete m_broadCastUdp;
+-        m_broadCastUdp = nullptr;
+-    }
+-
+-    if(m_tcpBroadcastTimer)
+-    {
+-        m_tcpBroadcastTimer->stop();
+-        delete m_tcpBroadcastTimer;
+-        m_tcpBroadcastTimer = nullptr;
+-    }
+-
+     if(m_connectCheckTimer)
+@@ -55,3 +42,45 @@
+
++namespace {
++// Enumerating interfaces can block for seconds while a USB NIC comes up.
++// Keep both the discovery timer and socket on their own event loop.
++class DiscoveryThread final : public QThread
++{
++public:
++    DiscoveryThread(int port, const std::function<QStringList()>& localAddresses)
++        : port(port), localAddresses(localAddresses)
++    {
++        setObjectName("XRDiscovery");
++    }
++
++private:
++    void run() override
++    {
++        QUdpSocket socket;
++        socket.setProxy(QNetworkProxy::NoProxy);
++        QTimer timer;
++        connect(&timer, &QTimer::timeout, &timer, [this, &socket] {
++            const auto addresses = localAddresses();
++            for (const QString& ip : addresses) {
++                const QHostAddress destination(ip.left(ip.lastIndexOf('.') + 1) + "255");
++                const DevConnSDK::TcpMessage message(UDP_PACKET_CMD_TCPIP, ip);
++                if (socket.writeDatagram(message.toByteArray(), destination, port) < 0)
++                    qWarning() << "XR discovery broadcast failed:" << socket.errorString();
++            }
++        });
++        timer.start(BROADCAST_MEADIA_SERVER_INTERVAL);
++        exec();
++    }
++
++    const int port;
++    const std::function<QStringList()> localAddresses;
++};
++}
++
+ void DevConnSDK::TcpServerWorker::run()
++{
++    serve(QHostAddress::Any, m_tcpBindPort, m_udpBroadCastPort, Utils::getLocalIPv4AddressList);
++}
++
++void DevConnSDK::TcpServerWorker::serve(const QHostAddress& address, int tcpPort, int udpPort,
++                                        const std::function<QStringList()>& localAddresses)
+ {
+@@ -65,5 +94,6 @@
+
+-    if(!m_tcpServer->listen(QHostAddress::Any, m_tcpBindPort))
+-    {
+-        qDebug() << "tcp server listen failed. port: " << m_tcpBindPort << Qt::endl;
++    if(!m_tcpServer->listen(address, tcpPort))
++    {
++        qDebug() << "tcp server listen failed. port: " << tcpPort << Qt::endl;
++        release();
+         return;
+@@ -72,14 +102,2 @@
+     connect(m_tcpServer, SIGNAL(newConnection()), this, SLOT(onNewTcpConnection()), Qt::UniqueConnection);
+-
+-    if(!m_broadCastUdp)
+-    {
+-        m_broadCastUdp = new QUdpSocket();
+-    }
+-
+-    if(!m_tcpBroadcastTimer)
+-    {
+-        m_tcpBroadcastTimer = new QTimer();
+-    }
+-    connect(m_tcpBroadcastTimer, SIGNAL(timeout()), this, SLOT(onBraodCastTCPServer()), Qt::UniqueConnection);
+-    m_tcpBroadcastTimer->start(BROADCAST_MEADIA_SERVER_INTERVAL);
+
+@@ -92,4 +110,8 @@
+
++    DiscoveryThread discovery(udpPort, localAddresses);
++    discovery.start();
+     this->exec();
++    discovery.quit();
+     release();
++    discovery.wait();
+ }
+@@ -115,32 +137,2 @@
+     return SDKError::NONE_ERROR;
+-}
+-
+-void DevConnSDK::TcpServerWorker::onBraodCastTCPServer()
+-{
+-    if(!m_broadCastUdp)
+-    {
+-        qDebug() << "udp socket ptr is null." << Qt::endl;
+-        return;
+-    }
+-
+-    QStringList ipList = Utils::getLocalIPv4AddressList();
+-
+-    foreach(const QString& ip, ipList)
+-    {
+-        QString data = ip;
+-        data = data.replace(ip.lastIndexOf('.') + 1, 3, "255");
+-        qDebug() << data <<Qt::endl;
+-        TcpMessage msg;
+-        msg.m_head.cmd = UDP_PACKET_CMD_TCPIP;
+-        msg.m_head.length = ip.toLocal8Bit().length();
+-        msg.m_head.head = TCP_SERVER_HEAD_CODE;
+-        msg.m_msg = ip.toLocal8Bit();
+-        msg.m_tail.timeStamp = QDateTime::currentSecsSinceEpoch();
+-        msg.m_tail.tail = TCP_CLIENT_MSG_TAIL_CODE;
+-
+-       if(m_broadCastUdp->writeDatagram(msg.toByteArray(), QHostAddress(data), m_udpBroadCastPort) < 0)
+-       {
+-           qDebug() << "onBraodCastMediaServer error!" << Qt::endl;
+-       }
+-    }
+ }

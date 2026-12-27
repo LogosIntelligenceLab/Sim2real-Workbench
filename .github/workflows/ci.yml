@@ -1,0 +1,93 @@
+name: ROS installation profiles
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base-jammy
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, human-input, planner, retarget, reference, wbc, recording, dataset, camera, hand, voice, temperature, preview, platform, simulation]
+    timeout-minutes: 45
+    env:
+      PROFILE: ${{ matrix.profile }}
+      DEBIAN_FRONTEND: noninteractive
+      SIM2REAL_ROBOT_INTERFACE: lo
+      ROS_DOMAIN_ID: "214"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      SIM2REAL_BUILD_WORKERS: "1"
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install system dependencies
+        run: |
+          packages=(build-essential cmake git ca-certificates python3.10-dev
+            libyaml-cpp-dev libudev-dev libssl-dev nlohmann-json3-dev
+            ros-humble-rmw-cyclonedds-cpp ros-humble-rosidl-default-generators)
+          if [[ "$PROFILE" =~ ^(recording|dataset|platform|simulation)$ ]]; then
+            packages+=(ros-humble-rosbag2 ros-humble-rosbag2-storage-mcap ros-humble-sensor-msgs)
+          fi
+          if [[ "$PROFILE" =~ ^(preview|platform|simulation|retarget|reference|dataset)$ ]]; then
+            packages+=(pkg-config libzmq3-dev libopencv-dev libegl-dev libgl-dev
+              libegl-mesa0 libgl1-mesa-dri libglfw3 ros-humble-sensor-msgs)
+          fi
+          if [[ "$PROFILE" == camera ]]; then
+            packages+=(libopencv-dev ros-humble-sensor-msgs)
+          fi
+          if [[ "$PROFILE" == simulation ]]; then
+            packages+=(libboost-system-dev libmsgpack-dev)
+          fi
+          if [[ "$PROFILE" =~ ^(human-input|planner|retarget|reference|simulation|platform|wbc)$ ]]; then
+            packages+=(libeigen3-dev)
+          fi
+          if [[ "$PROFILE" == wbc ]]; then packages+=(pkg-config libzmq3-dev); fi
+          apt-get update
+          apt-get install -y --no-install-recommends "${packages[@]}"
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        if: matrix.profile == 'preview' || matrix.profile == 'platform' || matrix.profile == 'simulation'
+        with:
+          node-version: "22"
+      - name: Build without device SDKs or models
+        run: |
+          uv lock --check
+          args=()
+          case "$PROFILE" in
+            minimal|human-input|planner|wbc|recording|dataset|camera|hand|voice|temperature) args+=(--tests) ;;
+          esac
+          ./install.sh "$PROFILE" "${args[@]}"
+      - name: Test the installed packages on loopback
+        run: |
+          source .env
+          .venv/bin/python scripts/test/install_profile_test.py "$PROFILE"
+
+      - name: Install an external robot and exercise its simulated hardware
+        if: matrix.profile == 'platform'
+        run: |
+          source .env
+          export ROS_LOCALHOST_ONLY=1
+          unset CYCLONEDDS_URI
+          bash scripts/test/external_robot.sh
+
+      - name: Exercise Workbench presets without checkpoints
+        if: matrix.profile == 'simulation'
+        run: |
+          source .env
+          .venv/bin/python src/workbench/test/presets_test.py
+      - name: Validate source snapshot and file inventory
+        if: matrix.profile == 'minimal'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python3 scripts/test/source_archive_test.py
+          python3 scripts/source_archive.py

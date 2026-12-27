@@ -1,0 +1,16 @@
+[Unit]
+Description=Sim2Real voice service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment=HF_HUB_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+ExecStart=/usr/bin/bash "%h/.local/libexec/sim2real/voice"
+Restart=on-failure
+RestartPreventExitStatus=78
+RestartSec=3
+
+[Install]
+WantedBy=default.target

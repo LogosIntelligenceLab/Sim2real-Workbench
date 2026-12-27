@@ -1,0 +1,51 @@
+robot: g1
+schema_version: 2
+ros_domain_id: 0
+discovery_s: 5.0
+stale_s: 3.0
+
+profiles:
+  # Prefixes refer to recorded ROS topics. Preview and inference stay independent.
+  default: {label: 默认采集}
+  no_camera: {label: 不录相机, exclude_prefixes: [/camera/, /sim/camera/]}
+
+# Shared topics are required and volatile unless overridden. {side} expands for hands only.
+topics:
+  /reference/status: {input_source: [vr, body, file], type: std_msgs/msg/String, required: false, retained: true, simulator: /sim/reference/status}
+  /pico/body_raw: {input_source: [vr, pico], type: robot_interfaces/msg/PicoBody, required: false, required_for: pico}
+  /robot/body: {input_source: [vr, body, file], type: robot_interfaces/msg/HumanBodyReference, required: false}
+  /pico/controllers: {input_source: [vr, pico], type: robot_interfaces/msg/VrInput}
+  /robot/reference: {input_source: [vr, body, file], type: robot_interfaces/msg/RobotReference}
+  /robot/action: {type: robot_interfaces/msg/RobotAction, simulator: /sim/robot/action}
+  /control/status: {type: robot_interfaces/msg/ControlStatus, simulator: /sim/control/status}
+  /camera/head_rgb/image_raw/compressed: {type: sensor_msgs/msg/CompressedImage, simulator: /sim/camera/head_rgb/image_raw/compressed}
+  /pico/headset: {input_source: [vr, pico], type: robot_interfaces/msg/PicoHeadset, required: false}
+  /pico/hands: {input_source: [vr, pico], type: robot_interfaces/msg/PicoHands, required: false}
+  /pico/trackers: {input_source: [vr, pico], type: robot_interfaces/msg/PicoTrackers, required: false}
+  /hand/{side}/command: {type: robot_interfaces/msg/HandCommand, required: false, simulator: '/sim/hand/{side}/command'}
+  /hand/{side}/state: {type: robot_interfaces/msg/HandState, simulator: '/sim/hand/{side}/state'}
+  /human/body_input: {input_source: body, type: robot_interfaces/msg/HumanBodyInput}
+
+targets:
+  robot:
+    input_sources: [vr, pico, body]
+    input_requirements: {pico: robot_interfaces/msg/PicoBody, body: robot_interfaces/msg/HumanBodyInput}
+    topics:
+      /lowstate: {hardware_multicast: true, allow_multiple_publishers: true, type: unitree_hg/msg/LowState}
+      /camera/head_rgb/frame_metadata: {type: std_msgs/msg/String}
+      /camera/left_wrist_rgb/image_raw/compressed: {type: sensor_msgs/msg/CompressedImage, required: false}
+      /camera/left_wrist_rgb/frame_metadata: {type: std_msgs/msg/String, required: false}
+      /camera/right_wrist_rgb/image_raw/compressed: {type: sensor_msgs/msg/CompressedImage, required: false}
+      /camera/right_wrist_rgb/frame_metadata: {type: std_msgs/msg/String, required: false}
+      /hand/{side}/action: {type: robot_interfaces/msg/HandAction, required: false}
+      /hand/{side}/status: {type: robot_interfaces/msg/HandStatus, retained: true, heartbeat: true}
+      /hand/{side}/info: {type: robot_interfaces/msg/HandInfo, retained: true}
+      /state_estimator/fusion_odom: {recording_warning: fusion_odom is an estimator and may drift, type: nav_msgs/msg/Odometry, required: false}
+      /lowcmd: {recording_warning: /lowcmd is unattributed. /robot/action is our final target, type: unitree_hg/msg/LowCmd, required: false}
+      /lf/bmsstate: {type: unitree_hg/msg/BmsState, required: false}
+  simulator:
+    input_sources: [vr, pico, body, file]
+    input_requirements: {pico: robot_interfaces/msg/PicoBody, body: robot_interfaces/msg/HumanBodyInput, file: robot_interfaces/msg/RobotReference}
+    topics:
+      /sim/robot/state: {type: robot_interfaces/msg/RobotState}
+      /sim/camera/tracking/image_raw/compressed: {type: sensor_msgs/msg/CompressedImage, required: false}

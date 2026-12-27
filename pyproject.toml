@@ -1,0 +1,63 @@
+[project]
+name = "sim2real"
+version = "0.1.0"
+requires-python = "==3.10.*"
+dependencies = [
+  "catkin-pkg==1.1.1",
+  "colcon-common-extensions==0.3.0",
+  "empy==3.3.4",
+  "lark==1.3.1",
+  "netifaces==0.11.0",
+  "numpy==2.2.6",
+  "pyyaml>=6",
+]
+
+# Keep uv sync --frozen equivalent to a complete online development environment.
+# install.sh selects only the groups used by the requested profile.
+[tool.uv]
+default-groups = ["viewer", "inference", "recording", "export"]
+
+[dependency-groups]
+viewer = [
+  "mjhub @ git+https://github.com/EGalahad/mjhub.git@742fb4562803e7e124fcd1ceb73f58c66e382a51",
+  "mjviser==0.0.14",
+  "mujoco==3.7.0",
+  "pillow>=12.3.0",
+  "pyzmq==27.1.0",
+  "viser==1.0.30",
+  "websockets==16.1.1",
+]
+inference = [
+  "msgpack>=1.1.0,<2",
+  "onnxruntime==1.23.2; sys_platform == 'linux' and platform_machine in 'x86_64,aarch64'",
+]
+ik = ["mujoco==3.7.0"]
+dataset-test = [{ include-group = "ik" }]
+wbc-test = ["pyzmq==27.1.0"]
+recording = ["mcap-ros2-support==0.5.7"]
+export = [
+  { include-group = "recording" },
+  "av==17.1.0",
+  "pillow>=12.3.0",
+  "pyarrow==25.0.1",
+]
+
+[project.optional-dependencies]
+replay = ["scipy==1.15.3", "viser==1.0.30", "trimesh==4.12.2"]
+umr-offline = [
+  "torch==2.7.1",
+  "scipy==1.15.3",
+  "smplx==0.1.28",
+  "rtree==1.4.1",
+  "trimesh==4.12.2",
+]
+
+[project.scripts]
+ros2 = "ros2cli.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = []

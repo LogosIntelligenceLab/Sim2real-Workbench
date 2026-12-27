@@ -1,0 +1,22 @@
+# Synthetic 24-joint FSM fixture. The test supplies an in-memory policy.
+robot: lab_bot
+policies:
+  mimiclite:
+    backend: mimiclite
+    role: tracking
+    policy_config: fixture.yaml
+    motion_backend: ros
+flow:
+  initial_state: passive
+  reference_policy: mimiclite
+  states:
+    passive:
+      type: passive
+      transitions: {fixstand: ["vr:x+y"]}
+    fixstand:
+      type: stand
+      transitions: {passive: ["vr:a+b+x+y"], mimiclite: ["vr:a+b"]}
+    mimiclite:
+      type: policy
+      policy: mimiclite
+      transitions: {passive: ["vr:a+b+x+y"], fixstand: ["vr:x+y"]}

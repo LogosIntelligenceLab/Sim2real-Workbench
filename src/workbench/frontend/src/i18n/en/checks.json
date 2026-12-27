@@ -1,0 +1,9 @@
+{
+  "failed": "Unable to check the current configuration",
+  "changed": "Configuration changed. Check again.",
+  "retry": "Check incomplete. Try again.",
+  "result": "Startup checks",
+  "issues": "Resolve ",
+  "items": " issues before starting",
+  "json": "View JSON"
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <title>Trigger and grip</title>
+  <rect width="600" height="340" fill="#edf3fa"/>
+  <g transform="translate(250 160) rotate(-21)" stroke="#526781" stroke-width="3" stroke-linejoin="round">
+    <path fill="#cddbeb" d="M-5 75L-115 102L-142 18L-87 -15Q-58 -27 -50 -87Q-25 -96 -12 -57L55 -58Q94 -57 84 -28L61 21Z"/>
+    <path fill="white" d="M-86 -87Q-92 -120 -60 -120H56Q83 -120 79 -88L51 -67L35 108Q31 141 0 141Q-28 141 -31 104L-47 -48Z"/>
+    <path fill="#364c67" d="M-72 -119V-133H-34V-119Z"/>
+    <path fill="#2264cf" d="M49 -81H81L62 -42H44Z"/>
+    <rect x="12" y="-23" width="28" height="62" rx="14" fill="#07876d"/>
+    <g fill="#dbe6f3">
+      <path d="M-76 -7Q-62 -42 -46 -61L-41 -103Q-39 -118 -22 -110Q-8 -106 -10 -83L-16 -37"/>
+      <rect x="-47" y="6" width="80" height="29" rx="14"/>
+      <rect x="-44" y="35" width="74" height="27" rx="13"/>
+      <rect x="-39" y="62" width="63" height="24" rx="12"/>
+    </g>
+  </g>
+  <g fill="none" stroke-width="3">
+    <path d="M285 85L338 60H396" stroke="#2264cf"/><path d="M275 149L363 192H396" stroke="#07876d"/>
+  </g>
+  <g font-size="24" font-family="sans-serif" font-weight="bold">
+    <circle cx="285" cy="85" r="6" fill="#2264cf"/><text x="406" y="68" fill="#2159ba">6  Trigger</text>
+    <circle cx="275" cy="149" r="6" fill="#07876d"/><text x="406" y="200" fill="#06725c">5  Grip</text>
+  </g>
+</svg>

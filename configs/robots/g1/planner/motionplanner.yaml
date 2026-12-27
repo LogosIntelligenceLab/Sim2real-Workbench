@@ -1,0 +1,21 @@
+schema_version: 1
+robot: g1
+workbench:
+  label: MotionPlanner
+allow_hybrid: true
+allow_hybrid_robot: true
+execution_steps: 5
+prediction_frames: 5
+backend: g1_motionplanner
+artifact: ../../../../checkpoints/planner/motionplanner/planner.onnx
+rate_hz: 50
+transport: legacy_stream
+command_source: pico
+ranges: [[-0.5, 1.0], [-0.3, 0.3], [-0.6, 0.6]]
+deadband: 0.08
+allowed_targets: [simulator, robot]
+heading_hold:
+  enabled: true
+  kp: 1.6
+  ki: 0.8
+  max_yaw_rate: 0.25

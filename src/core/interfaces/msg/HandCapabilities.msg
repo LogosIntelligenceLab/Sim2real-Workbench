@@ -1,0 +1,22 @@
+# Retained device/assembly binding. Match stream_id to the live HandStatus.
+std_msgs/Header header
+string stream_id
+string robot
+string hand_id
+string driver
+string name
+string side
+string[] joint_names
+float32[] position_min_rad
+float32[] position_max_rad
+float32[] speed_max_rad_s
+float32[] effort_max_nm
+float32[] stiffness_max_nm_rad
+float32[] damping_max_nm_s_rad
+float64 write_hz
+string[] control_modes
+string active_mode
+bool read_only
+string[] supported_feedback
+bool tactile_supported
+bool tactile_published

@@ -1,0 +1,3 @@
+# Match a single SV1 capture device and initialize it under the device lock.
+usb_id: ${SIM2REAL_CAMERA_USB_ID:-1bcf:2cd1}
+init_helper: ~/.local/libexec/sim2real/sv1_camera_init_opencv42

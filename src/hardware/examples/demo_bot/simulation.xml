@@ -1,0 +1,36 @@
+<mujoco model="Demo Bot">
+  <compiler angle="radian"/>
+  <option timestep="0.005" integrator="implicitfast"/>
+  <visual>
+    <headlight diffuse=".75 .75 .75" ambient=".4 .4 .4"/>
+    <global offwidth="640" offheight="480"/>
+  </visual>
+  <default>
+    <joint type="hinge" axis="0 1 0" damping="0.2" armature=".015" limited="true" range="-1.5 1.5"/>
+    <geom type="capsule" rgba=".18 .50 .65 1"/>
+    <motor ctrllimited="true" ctrlrange="-12 12"/>
+  </default>
+  <worldbody>
+    <camera name="tracking" pos="1.6 -2.1 1.3" xyaxes=".8 .6 0 -.18 .24 .954"/>
+    <light pos="1 -2 4" dir="-.2 .2 -1"/>
+    <geom name="floor" type="plane" size="3 3 .1" rgba=".83 .85 .89 1"/>
+    <body name="base" pos="0 0 .81">
+      <camera name="head_rgb" pos=".15 0 .06" xyaxes="0 -1 0 .5 0 .866"/>
+      <freejoint name="floating_base_joint"/>
+      <geom type="box" size=".14 .08 .065" mass="1" rgba=".12 .25 .34 1"/>
+      <body name="upper" pos="0 0 -.07">
+        <joint name="hip_joint"/>
+        <geom size=".047" fromto="0 0 0 0 0 -.31" mass=".45"/>
+        <body name="lower" pos="0 0 -.31">
+          <joint name="knee_joint"/>
+          <geom size=".037" fromto="0 0 0 0 0 -.33" mass=".34" rgba=".9 .45 .16 1"/>
+          <geom type="box" pos=".035 0 -.33" size=".12 .09 .035" mass=".16" rgba=".12 .25 .34 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="hip_joint" joint="hip_joint"/>
+    <motor name="knee_joint" joint="knee_joint"/>
+  </actuator>
+</mujoco>

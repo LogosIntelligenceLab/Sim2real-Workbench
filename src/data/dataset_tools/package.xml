@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_dataset_tools</name>
+  <version>0.1.0</version>
+  <description>Offline MCAP audit, LeRobot export and dataset visualization.</description>
+  <maintainer email="maintainer@example.com">Robot team</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>robot_common</exec_depend>
+  <exec_depend>robot_description</exec_depend>
+  <exec_depend>robot_interfaces</exec_depend>
+  <exec_depend>unitree_hg</exec_depend>
+  <exec_depend>rosbag2_py</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rosidl_runtime_py</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

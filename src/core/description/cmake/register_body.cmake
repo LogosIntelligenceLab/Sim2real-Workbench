@@ -1,0 +1,17 @@
+function(robot_description_register_body id profile)
+  if(NOT "${id}" MATCHES "^[a-z][a-z0-9_]*$")
+    message(FATAL_ERROR "Invalid robot ID: ${id}")
+  endif()
+  ament_index_register_resource(robot_bodies PACKAGE_NAME "${id}" CONTENT "${PROJECT_NAME}")
+  install(FILES "${profile}" DESTINATION "share/${PROJECT_NAME}" RENAME robot.json)
+endfunction()
+
+# One package may provide multiple assemblies for different robot bodies.
+function(robot_description_register_hand robot id profile)
+  if(NOT "${robot}" MATCHES "^[a-z][a-z0-9_]*$" OR NOT "${id}" MATCHES "^[a-z][a-z0-9_]*$" OR "${id}" STREQUAL "none")
+    message(FATAL_ERROR "Invalid hand assembly: ${robot}/${id}")
+  endif()
+  set(key "${robot}_${id}")
+  ament_index_register_resource(robot_hand_assemblies PACKAGE_NAME "${key}" CONTENT "${PROJECT_NAME}")
+  install(FILES "${profile}" DESTINATION "share/${PROJECT_NAME}/hands" RENAME "${key}.json")
+endfunction()

@@ -1,0 +1,4 @@
+# Demonstrates the extension interface only. No balancing or contact controller.
+delay_ms: 80
+kp: 12
+kd: 1.5

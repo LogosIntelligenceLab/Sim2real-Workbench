@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(pattern_camera LANGUAGES CXX)
+find_package(ament_cmake REQUIRED)
+find_package(robot_camera REQUIRED)
+add_library(pattern MODULE driver.cpp)
+robot_camera_register_driver(pattern pattern)
+ament_package()

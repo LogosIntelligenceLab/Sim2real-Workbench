@@ -1,0 +1,12 @@
+[Unit]
+Description=Sim2Real PICO video sender
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+ExecStart=/usr/bin/bash "%h/.local/libexec/sim2real/video"
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

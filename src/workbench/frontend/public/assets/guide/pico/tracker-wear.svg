@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <title>Ankle tracker placement</title>
+  <rect width="600" height="340" fill="#edf3fa"/>
+  <path d="M104 281H496" stroke="#bfd0e5" stroke-width="3"/>
+  <defs>
+    <g id="ankle" stroke="#526781" stroke-width="3" stroke-linejoin="round">
+      <path fill="white" d="M-41 24L-31 200Q0 225 31 200L41 24"/>
+      <path fill="#cad9ec" d="M-56 0L-49 92Q0 98 49 92L56 0"/>
+      <path fill="white" d="M-36 194Q0 210 36 194L47 254Q52 283 0 281T-47 254Z"/>
+      <path d="M-16 220H16M-18 231H18M-45 259Q0 274 45 259" fill="none"/>
+      <rect x="-44" y="129" width="88" height="35" rx="7" fill="#466385"/>
+      <rect x="-27" y="118" width="54" height="57" rx="17" fill="white"/>
+      <path d="M-6 127H6" stroke="#07876d" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#ankle" x="244"/><use href="#ankle" x="356"/>
+  <path d="M230 127H146V78M370 127H454V78M134 90L146 78L158 90M442 90L454 78L466 90" fill="none" stroke="#07876d" stroke-width="4" stroke-linejoin="round"/>
+</svg>

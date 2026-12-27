@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""One local, bounded event queue and one supervised speech provider."""
+import argparse
+import asyncio
+import fcntl
+import json
+import math
+import os
+from pathlib import Path
+import re
+import signal
+import socket
+import sys
+import time
+
+import yaml
+
+
+LANGUAGES = ("zh-CN", "en")
+
+
+def now_ms():
+    return time.monotonic_ns() // 1_000_000
+
+
+def provider(name, config, directory):
+    if not re.fullmatch(r"[a-z][a-z0-9_]*/[A-Za-z0-9_][A-Za-z0-9_.-]*", name):
+        raise ValueError("expected a speech provider package/executable")
+    package, executable = name.split("/")
+    # Honor ament overlay precedence, including an overlay that omits a driver.
+    for prefix in os.environ.get("AMENT_PREFIX_PATH", "").split(os.pathsep):
+        if prefix and (Path(prefix) / "share/ament_index/resource_index/packages" / package).is_file():
+            break
+    else:
+        raise ValueError(f"voice package unavailable: {package}")
+    program = Path(prefix) / "lib" / package / executable
+    if not program.is_file() or not os.access(program, os.X_OK):
+        raise ValueError(f"voice provider unavailable: {name}")
+    command = [str(program), "--stream"]
+    if config:
+        path = (directory / config).resolve(strict=True)
+    else:
+        filename = f"voice-{executable}.yaml"
+        path = directory / filename
+        if not path.exists():
+            path = Path(prefix) / "share" / package / "templates" / (filename + ".example")
+    if path.is_file():
+        command += ["--config", str(path)]
+    elif config:
+        raise ValueError("invalid driver_config")
+    return command
+
+
+class Broker:
+    def __init__(self, options):
+        cfg = yaml.safe_load(options.config.read_text())
+        if not isinstance(cfg, dict) or set(cfg) - {
+                "driver", "driver_config", "queue_limit", "retry_s", "startup_timeout_s", "response_timeout_s"}:
+            raise ValueError("invalid voice service settings")
+        self.robot = options.robot
+        self.name = options.provider if cfg["driver"] == "profile" else cfg["driver"]
+        self.command = provider(self.name, cfg.get("driver_config"), options.config.parent)
+        self.limit = cfg.get("queue_limit", 16)
+        self.retry = cfg.get("retry_s", 1)
+        self.startup = cfg.get("startup_timeout_s", 10)
+        self.timeout = cfg.get("response_timeout_s", 4)
+        if type(self.limit) is not int or not 1 <= self.limit <= 256 or not all(
+                type(v) in (int, float) and 0 < v <= 120 and math.isfinite(v) for v in (self.retry, self.startup, self.timeout)):
+            raise ValueError("invalid voice queue or timeouts")
+        self.catalog = {}
+        for policy in yaml.safe_load(Path(__file__).with_name("events.yaml").read_text()):
+            for event in policy["messages"]:
+                self.catalog[event] = policy
+        self.preference = options.language_file
+        runtime = os.getenv("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+        self.path = os.getenv("SIM2REAL_VOICE_SOCKET") or runtime + "/sim2real-voice.sock"
+        self.status = Path(self.path + ".json")
+        self.pending = []
+        self.changed = asyncio.Event()
+        self.ready = False
+        self.last_sent = None
+        self.sent = self.dropped = self.failures = 0
+        self.inflight = None
+
+    def language(self):
+        try:
+            language = json.loads(self.preference.read_text())["language"]
+            if language in LANGUAGES:
+                return language
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return LANGUAGES[0]
+
+    def publish(self):
+        snapshot = dict(robot=self.robot, driver=self.name, ready=self.ready, language=self.language(),
+                        pending=len(self.pending), sent=self.sent, last_sent=self.last_sent, dropped=self.dropped, failures=self.failures,
+                        mono_ms=now_ms())
+        try:
+            tmp = self.status.with_suffix(".tmp")
+            tmp.write_text(json.dumps(snapshot, ensure_ascii=False))
+            tmp.replace(self.status)
+        except OSError as exc:
+            print(f"voice status unavailable: {exc}", file=sys.stderr)
+
+    def expire(self):
+        before = len(self.pending)
+        now = now_ms()
+        self.pending[:] = [item for item in self.pending if item["expires"] > now]
+        self.dropped += before - len(self.pending)
+
+    def render(self, event, args, language):
+        policy = self.catalog[event]
+        index = LANGUAGES.index(language)
+        fields = {}
+        suffix = ""
+        for key, val in args.items():
+            if key in policy.get("labels", ()):
+                if not isinstance(val, dict) or not isinstance(val[language], str) or not 0 < len(val[language]) <= 96:
+                    raise ValueError("invalid localized label")
+                fields[key] = val[language]
+            elif key in policy.get("numbers", ()) and type(val) is int:
+                fields[key] = val
+            elif key in policy.get("suffix_if", {}) and type(val) is bool:
+                if val:
+                    suffix += policy["suffix_if"][key][index]
+            else:
+                raise ValueError("invalid voice parameter")
+        text = policy["messages"][event][index].format(**fields) + suffix
+        text.encode("utf-8")
+        return text
+
+    def receive(self, sock):
+        try:
+            data = sock.recv(2049)
+            if len(data) > 2048:
+                raise ValueError("oversized event")
+            msg = json.loads(data)
+            event, args, stamp = msg["event"], msg["args"], msg["mono_ms"]
+            policy = self.catalog[event]
+            group, priority, ttl = policy.get("group"), policy["priority"], policy["ttl_ms"]
+            messages = policy["messages"][event]
+            if (msg["robot"] != self.robot or type(stamp) is not int or
+                    not 0 <= now_ms() - stamp < ttl or not isinstance(args, dict)):
+                raise ValueError("invalid or expired event")
+            # Scope replacement and cancellation to the sender's source.
+            if group and policy.get("scope") in args:
+                scope = args.pop(policy["scope"])
+                if not isinstance(scope, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", scope):
+                    raise ValueError("invalid event scope")
+                group = (group, scope)
+            rendered = [self.render(event, args, lang) for lang in LANGUAGES] if messages else None
+        except (ValueError, KeyError, TypeError, RecursionError, OSError):
+            self.dropped += 1
+            return
+        self.expire()
+        # A newer state (including a silent clear) supersedes pending retries.
+        if group:
+            if self.inflight and self.inflight["group"] == group:
+                self.inflight["superseded"] = True
+            self.pending[:] = [item for item in self.pending if item["group"] != group]
+        if not rendered:
+            return
+        if not group and any(item["rendered"] == rendered for item in self.pending):
+            self.dropped += 1
+            return
+        self.enqueue(dict(event=event, group=group, priority=priority, expires=stamp + ttl, rendered=rendered))
+
+    def enqueue(self, item):
+        self.pending.append(item)
+        if len(self.pending) > self.limit:
+            self.pending.remove(min(self.pending, key=lambda i: i["priority"]))
+            self.dropped += 1
+        self.changed.set()
+
+    async def expect(self, proc, line, timeout):
+        reply = await asyncio.wait_for(proc.stdout.readline(), timeout)
+        if reply.strip() != line:
+            raise RuntimeError(f"expected {line!r}, received {reply[:100]!r}")
+
+    async def worker(self):
+        while True:
+            proc = None
+            try:
+                proc = await asyncio.create_subprocess_exec(*self.command, stdin=asyncio.subprocess.PIPE,
+                                                            stdout=asyncio.subprocess.PIPE, limit=4096)
+                await self.expect(proc, b"READY", self.startup)
+                self.ready = True
+                self.publish()
+                while proc.returncode is None:
+                    self.expire()
+                    if not self.pending:
+                        self.changed.clear()
+                        try:
+                            await asyncio.wait_for(self.changed.wait(), .25)
+                        except asyncio.TimeoutError:
+                            pass
+                        continue
+                    item = max(self.pending, key=lambda i: i["priority"])
+                    self.pending.remove(item)
+                    self.inflight = item
+                    language = self.language()
+                    request = dict(language=language, text=item["rendered"][LANGUAGES.index(language)])
+                    proc.stdin.write((json.dumps(request, ensure_ascii=False) + "\n").encode())
+                    await self.expect(proc, b"OK", self.timeout)
+                    self.last_sent = dict(event=item["event"], mono_ms=now_ms(), **request)
+                    self.sent += 1
+                    self.inflight = None
+                raise RuntimeError(f"voice provider exited: {proc.returncode}")
+            except (OSError, RuntimeError, ValueError, asyncio.TimeoutError) as exc:
+                self.failures += 1
+                print(f"voice provider {self.name}: {exc!r}, retrying", file=sys.stderr, flush=True)
+                if self.inflight and not self.inflight.get("superseded"):
+                    self.enqueue(self.inflight)
+            finally:
+                self.inflight = None
+                self.ready = False
+                if proc and proc.returncode is None:
+                    try:
+                        proc.kill()
+                    except ProcessLookupError:
+                        pass
+                    await proc.wait()
+            await asyncio.sleep(self.retry)
+
+    async def run(self):
+        loop = asyncio.get_running_loop()
+        stop = asyncio.Event()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            loop.add_signal_handler(sig, stop.set)
+        os.umask(0o077)
+        with open(self.path + ".lock", "a") as lock, socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            path = Path(self.path)
+            if path.is_socket():
+                path.unlink()
+            sock.bind(self.path)
+            sock.setblocking(False)
+            loop.add_reader(sock, self.receive, sock)
+            worker = asyncio.create_task(self.worker())
+            worker.add_done_callback(lambda _: stop.set())
+            try:
+                while not stop.is_set():
+                    self.expire()
+                    self.publish()
+                    try:
+                        await asyncio.wait_for(stop.wait(), .5)
+                    except asyncio.TimeoutError:
+                        pass
+            finally:
+                loop.remove_reader(sock)
+                path.unlink(missing_ok=True)
+                self.status.unlink(missing_ok=True)
+                worker.cancel()
+                try:
+                    await worker
+                except asyncio.CancelledError:
+                    pass
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Resolve the provider without launching it")
+    parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--robot", required=True)
+    parser.add_argument("--provider", default="")
+    parser.add_argument("--language-file", required=True, type=Path)
+    options = parser.parse_args()
+    try:
+        broker = Broker(options)
+    except (ValueError, KeyError, TypeError, OSError, yaml.YAMLError) as error:
+        print(f"voice configuration: {error}", file=sys.stderr)
+        sys.exit(78)
+    if options.check:
+        print(json.dumps(dict(robot=broker.robot, driver=broker.name, command=broker.command,
+                              language=broker.language()), ensure_ascii=False))
+    else:
+        asyncio.run(broker.run())

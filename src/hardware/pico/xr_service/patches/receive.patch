@@ -1,0 +1,51 @@
+--- a/DeviceConnectionManager/EventHandler/connecteventhandlerinqt.h
++++ b/DeviceConnectionManager/EventHandler/connecteventhandlerinqt.h
+@@ -18,4 +18,5 @@
+     void userJoinedSignal(const QString& uid);
+     void userLeaveSignal(const QString& uid);
++    void packetReceived(const QString& uid, int command, const QByteArray& payload);
+     void userBinaryMsgSignal(QString uid, int size, QByteArray byteArray);
+     void connectStatusSignal(bool flag);
+--- a/DeviceConnectionManager/Model/tcpconnectionmodel.cpp
++++ b/DeviceConnectionManager/Model/tcpconnectionmodel.cpp
+@@ -1,4 +1,9 @@
+ ﻿// Implementation of TCP connection model for device communication
+ #include <QByteArray>
++#ifdef __linux__
++#include <netinet/in.h>
++#include <netinet/tcp.h>
++#include <sys/socket.h>
++#endif
+ #include <QJsonDocument>
+ #include <QJsonObject>
+@@ -85,4 +90,11 @@
+ 
+     QByteArray buffer = m_tcpPtr->readAll();
++#ifdef TCP_QUICKACK
++    // Request prompt ACKs even for fragmented frames. Linux resets this hint.
++    const int quickAck = 1;
++    const int fd = static_cast<int>(m_tcpPtr->socketDescriptor());
++    if (fd >= 0)
++        ::setsockopt(fd, IPPROTO_TCP, TCP_QUICKACK, &quickAck, sizeof(quickAck));
++#endif
+ 
+     int size = buffer.size();
+@@ -346,4 +358,5 @@
+     else if(m_connectHandlerInQt != NULL)
+     {
++        emit m_connectHandlerInQt->packetReceived(m_uid, msg.m_head.cmd, msg.m_msg);
+         emit m_connectHandlerInQt->userBinaryMsgSignal(m_uid, msg.size(), msg.toByteArray());
+     }
+@@ -357,5 +370,4 @@
+ int DevConnSDK::TCPConnectionModel::dealClientPack(const TcpMessage& msg)
+ {
+-    QString msgStr = QString(msg.m_msg);
+     switch (msg.m_head.cmd)
+     {
+@@ -367,5 +379,5 @@
+             if(this->m_uid == "")
+             {
+-                QString uid = msgStr.split("|")[0];
++                QString uid = QString(msg.m_msg).section('|', 0, 0);
+                 m_uid = uid;
+                 qDebug() << "temporary device model recive tcp connect msg, sn: " <<  uid << Qt::endl;

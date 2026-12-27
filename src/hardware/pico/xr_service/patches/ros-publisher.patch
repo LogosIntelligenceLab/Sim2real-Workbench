@@ -1,0 +1,17 @@
+--- a/RoboticsServiceProcess/main.cpp
++++ b/RoboticsServiceProcess/main.cpp
+@@ -10,6 +10,7 @@
+ #include "business.h"
+ #include "singleapplication.h"
+ #include "PXREAGRPCServer.h"
++#include "ros_bridge.hpp"
+ 
+ 
+ #define STR(R) #R
+@@ -71,6 +72,7 @@
+ #endif
+     DeviceManagement deviceManage;
++    RosBridge rosBridge(argc, argv, deviceManage);
+     Business business;
+     business.setDeviceManager(deviceManage.getThisPoint());
+     business.init();

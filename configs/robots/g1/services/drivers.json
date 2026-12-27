@@ -1,0 +1,9 @@
+[
+  "unitree/services/temperature/temperature-unitree_hg.yaml.example",
+  "camera/drivers/sv1/camera-sv1.yaml.example",
+  "hand/drivers/revo2/hand-revo2-left.yaml.example",
+  "hand/drivers/revo2/hand-revo2-right.yaml.example",
+  "temperature/drivers/hand_telemetry/temperature-hand-left.yaml.example",
+  "temperature/drivers/hand_telemetry/temperature-hand-right.yaml.example",
+  "unitree/services/voice/voice-unitree_voice.yaml.example"
+]

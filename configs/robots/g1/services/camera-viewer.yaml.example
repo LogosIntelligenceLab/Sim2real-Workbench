@@ -1,0 +1,13 @@
+# Preview connections across all browsers. Each open view uses one slot.
+max_previews: 8
+preview_fps: 10
+
+# Optional preferences. Other discovered CompressedImage topics remain selectable.
+preferred_topics:
+  robot: /camera/head_rgb/image_raw/compressed
+  simulator: /sim/camera/head_rgb/image_raw/compressed
+labels:
+  /camera/head_rgb/image_raw/compressed: {zh-CN: 头部相机, en: Head camera}
+  /camera/left_wrist_rgb/image_raw/compressed: {zh-CN: 左腕相机, en: Left wrist}
+  /camera/right_wrist_rgb/image_raw/compressed: {zh-CN: 右腕相机, en: Right wrist}
+  /sim/camera/head_rgb/image_raw/compressed: {zh-CN: 头部相机, en: Head camera}

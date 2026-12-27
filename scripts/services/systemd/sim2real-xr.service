@@ -1,0 +1,16 @@
+[Unit]
+Description=Sim2Real PICO receiver and ROS publisher
+Conflicts=robot-policy-deploy-xrobotoolkit.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment=HF_HUB_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+ExecStartPre=/usr/bin/bash "%h/.local/libexec/sim2real/xr" --check
+ExecStart=/usr/bin/bash "%h/.local/libexec/sim2real/xr"
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

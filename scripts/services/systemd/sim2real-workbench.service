@@ -1,0 +1,16 @@
+[Unit]
+Description=Sim2Real Workbench web and task manager
+Conflicts=robot-policy-workbench.service
+
+[Service]
+Type=simple
+KillMode=process
+WorkingDirectory=%h
+Environment=HF_HUB_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+ExecStart=/usr/bin/bash "%h/.local/libexec/sim2real/workbench" --host 0.0.0.0 --port 8090
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

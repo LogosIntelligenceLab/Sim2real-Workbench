@@ -1,0 +1,11 @@
+schema_version: 1
+robot: demo_bot
+initial_mode: retarget
+retarget_config: retarget.json
+publish_hz: 50
+retarget_hz: 50
+history_capacity: 256
+transition_s: 0.5
+standing_pose:
+  root_height: 0.81
+  joint_pos: {hip_joint: 0.0, knee_joint: 0.0}

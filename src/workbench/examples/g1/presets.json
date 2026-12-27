@@ -1,0 +1,65 @@
+{
+  "presets": {
+    "preview": {
+      "assembly": "g1",
+      "scope": "preview",
+      "input_source": "vr",
+      "reference_mode": "retarget",
+      "retarget_config": "gmr.json",
+      "planner_config": "replay.yaml",
+      "wbc_config": "mimiclite_v1_1.yaml"
+    },
+    "human-file": {
+      "assembly": "g1",
+      "scope": "reference",
+      "input_source": "file",
+      "reference_mode": "retarget",
+      "retarget_config": "gmr.json",
+      "planner_config": "replay.yaml",
+      "wbc_config": "mimiclite_v1_1.yaml"
+    },
+    "replay": {
+      "assembly": "g1",
+      "scope": "reference",
+      "input_source": "vr",
+      "reference_mode": "planner",
+      "retarget_config": "gmr.json",
+      "planner_config": "replay.yaml",
+      "wbc_config": "mimiclite_v1_1.yaml"
+    },
+    "mimiclite": {
+      "assembly": "g1",
+      "scope": "control",
+      "input_source": "vr",
+      "reference_mode": "planner",
+      "retarget_config": "gmr.json",
+      "planner_config": "replay.yaml",
+      "wbc_config": "mimiclite_v1_1.yaml"
+    },
+    "teleop": {
+      "assembly": "g1",
+      "scope": "control",
+      "input_source": "vr",
+      "reference_mode": "retarget",
+      "retarget_config": "gmr.json",
+      "planner_config": "replay.yaml",
+      "wbc_config": "mimiclite_v1_1.yaml"
+    }
+  },
+  "inputs": {
+    "file": {
+      "label": "文件 · 合成站姿",
+      "config": "gmr.json",
+      "assemblies": [
+        "g1"
+      ],
+      "simulator": true,
+      "retarget_only": true,
+      "clip": "human_standing.json",
+      "backends": [
+        "ik",
+        "gmr"
+      ]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+# MimicLite v1.1 G1 ROA student. Keep the publisher YAML and ONNX together.
+robot: g1
+workbench:
+  label: MimicLite v1.1
+  url: https://drive.google.com/drive/folders/1lrPyiiy7anyG3P4wHNIQQQlydboLPd9e
+rl_rate: 50
+robot_io: inline
+robot_interface: br0
+realtime: true
+# Shared by velocity and every tracking adapter; radians / seconds.
+safety:
+  enabled: true
+  max_orientation_error_rad: 1.0
+  confirm_s: 0.1
+control_status:
+  namespace: ''
+  rate_hz: 50
+controller_ros:
+  topic: /pico/controllers
+  stale_after_s: 0.5
+  reliable: true
+policies:
+  velocity:
+    backend: velocity
+    role: velocity
+    policy_config: ../../../../checkpoints/velocity/policy.yaml
+  mimiclite:
+    backend: mimiclite
+    role: tracking
+    policy_config: ../../../../checkpoints/mimic-lite/v1_1/policy.yaml
+    motion_backend: ros
+flow:
+  initial_state: passive
+  reference_policy: mimiclite
+  states:
+    passive:
+      type: passive
+      transitions:
+        fixstand:
+        - vr:x+y
+    fixstand:
+      type: stand
+      ramp_s: 2.0
+      transitions:
+        passive:
+        - vr:a+b+x+y
+        velocity:
+        - vr:y+b
+    velocity:
+      type: policy
+      policy: velocity
+      transitions:
+        passive:
+        - vr:a+b+x+y
+        mimiclite:
+        - vr:a+b
+    mimiclite:
+      type: policy
+      policy: mimiclite
+      transitions:
+        passive:
+        - vr:a+b+x+y
+        velocity:
+        - vr:y+b

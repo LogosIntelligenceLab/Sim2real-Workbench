@@ -1,0 +1,7 @@
+function(robot_hand_mapping_register_mapper id target)
+  if("${id}" MATCHES "^(trigger|revo2_ik)$")
+    message(FATAL_ERROR "Reserved hand mapping backend: ${id}")
+  endif()
+  target_link_libraries("${target}" PRIVATE robot_hand_mapping::mapping)
+  robot_common_register_backend(robot_hand_mapping "${id}" "${target}")
+endfunction()

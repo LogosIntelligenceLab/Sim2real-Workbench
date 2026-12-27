@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>two_axis_hand</name>
+  <version>0.1.0</version>
+  <description>Hardware-free two-axis example for the robot_hand driver API.</description>
+  <maintainer email="maintainer@example.com">Project Maintainers</maintainer>
+  <license>LicenseRef-Pending</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>robot_hand</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

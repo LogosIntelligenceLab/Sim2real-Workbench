@@ -1,0 +1,6 @@
+{
+  "schema": "sim2real_native_retarget_v1",
+  "robot": "demo_bot",
+  "backend": "demo_pitch",
+  "reference_joint_names": ["hip_joint", "knee_joint"]
+}

@@ -1,0 +1,7 @@
+#pragma once
+namespace robot::description {
+constexpr const char* bundled[] = {
+@profile_data@};
+constexpr const char* bundled_hands[] = {
+@hand_data@};
+}

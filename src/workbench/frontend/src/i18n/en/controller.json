@@ -1,0 +1,21 @@
+{
+  "damping": "Damping",
+  "stand": "Stand",
+  "velocity": "Velocity",
+  "tracking": "Tracking",
+  "help": "Controller help",
+  "preset": "Presets include configuration only. Prepare model files before starting.",
+  "weights": "Official weights · ",
+  "loaded": "Loaded {{value}}. Stop the controller before changing the profile.",
+  "seeCommand": "See launch command",
+  "externalController": "Stop the external controller in its original terminal before changing profiles.",
+  "standing": "Standing up…",
+  "install": "Install a compatible controller and policy configuration for this assembly.",
+  "instructions": "Follow the selected robot’s instructions to switch control modes.",
+  "standTracking": "Stand → Tracking. Press X+Y to stand, A+B to track once stable, and A+B+X+Y for damping.",
+  "velocityHelp": "Stand → Velocity → Tracking. In velocity mode use W/S to move forward or back, A/D to strafe and Q/E to turn. Release to stop. Shortcuts are disabled in text fields and previews.",
+  "profile": "Control profile",
+  "missing": " (missing file)",
+  "noProfiles": "No profiles available",
+  "controls": "Controller modes"
+}

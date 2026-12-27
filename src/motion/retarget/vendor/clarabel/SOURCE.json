@@ -1,0 +1,7 @@
+{
+  "cpp_commit": "0de6259a3edfd5cc041ec42b2148599ce63e73cb",
+  "rs_commit": "25540f559592068d0c8a80e46ded1b21760212a1",
+  "repository": "https://github.com/oxfordcontrol/Clarabel.cpp",
+  "runtime": "Clarabel.rs 0.11.1, C ABI",
+  "build": "tools/bootstrap_umr_native.py"
+}

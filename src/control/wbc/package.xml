@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_wbc</name>
+  <version>0.1.0</version>
+  <description>Whole-body control core, RobotIO drivers and policy runtime.</description>
+  <maintainer email="maintainer@example.com">Project Maintainers</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>robot_description</depend>
+  <depend>robot_hardware</depend>
+  <depend>yaml-cpp</depend>
+  <depend>eigen</depend>
+  <depend>robot_common</depend>
+  <depend>rclcpp</depend><depend>std_msgs</depend><depend>nlohmann-json-dev</depend>
+  <build_depend>pkg-config</build_depend>
+  <depend>libzmq3-dev</depend>
+  <depend>robot_interfaces</depend>
+  <depend>robot_human_input</depend>
+  <depend>ament_index_cpp</depend>
+  <depend condition="$SIM2REAL_WITH_UNITREE != '0'">robot_unitree</depend>
+
+  <export><build_type>ament_cmake</build_type></export>
+</package>

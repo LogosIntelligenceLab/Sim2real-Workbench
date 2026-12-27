@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.16)
+project(demo_tracker LANGUAGES CXX)
+find_package(ament_cmake REQUIRED)
+find_package(robot_wbc REQUIRED)
+
+add_library(demo_tracker SHARED demo_tracker.cpp)
+target_compile_features(demo_tracker PUBLIC cxx_std_17)
+target_link_libraries(demo_tracker PRIVATE robot_wbc::wbc_core)
+install(TARGETS demo_tracker LIBRARY DESTINATION lib)
+install(FILES policy.yaml SHA256SUMS DESTINATION share/${PROJECT_NAME})
+ament_index_register_resource(robot_wbc_policy CONTENT "2")
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(demo_tracker_test demo_tracker_test.cpp)
+  target_compile_features(demo_tracker_test PRIVATE cxx_std_17)
+  target_link_libraries(demo_tracker_test PRIVATE robot_wbc::wbc_core ${CMAKE_DL_LIBS})
+  target_compile_options(demo_tracker_test PRIVATE -UNDEBUG)
+  add_test(NAME demo_tracker_sample COMMAND demo_tracker_test
+    $<TARGET_FILE:demo_tracker> "${CMAKE_CURRENT_SOURCE_DIR}/policy.yaml")
+endif()
+ament_package()

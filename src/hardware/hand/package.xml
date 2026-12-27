@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_hand</name>
+  <version>0.1.0</version>
+  <description>ROS hand bridge, driver interface and optional BrainCo Revo2 plugin.</description>
+  <maintainer email="maintainer@example.com">Robot Team</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>robot_hardware</depend>
+  <depend>robot_interfaces</depend>
+  <depend>robot_description</depend>
+  <depend>yaml-cpp</depend>
+  <test_depend>rclpy</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
