@@ -18,9 +18,9 @@ Sim2real Workbench 是面向人形机器人的全身遥操作与数据采集平�
 
 [操作指南](docs/workbench.zh-CN.md) 从 PICO 连接与校准讲起，带你进入参考跟踪、录制第一个片段并导出 LeRobot 数据集。点击工作台顶栏的 **?** 也能查看这些说明。
 
-## 引用
+## BibTeX
 
-如果你的研究使用了 Sim2real Workbench，请引用 Humaniom-WBC 技术博客或相关论文。
+如果你觉得 Sim2real Workbench 对你的研究有帮助，请引用 Humaniom-WBC 技术博客或相关论文。
 
 [**技术博客**](https://logosintelligence.ai/research/humaniom-wbc/zh/)
 

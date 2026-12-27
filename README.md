@@ -18,9 +18,9 @@ You can also ask the agent to change a policy, add a camera, or adjust what gets
 
 The [operator guide](docs/workbench.md) walks you through PICO setup, motion tracking, recording your first episode, and exporting a LeRobot dataset. Open **?** in the top bar for the same instructions in Workbench.
 
-## Citation
+## BibTeX
 
-If you use Sim2real Workbench in your research, please cite the Humaniom-WBC technical blog or the relevant papers.
+If you find Sim2real Workbench useful in your research, please cite the Humaniom-WBC technical blog or the relevant papers.
 
 [**Technical blog**](https://logosintelligence.ai/research/humaniom-wbc/)
 
