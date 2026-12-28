@@ -26,6 +26,17 @@ REVIEWED_IMAGES = {
     'docs/assets/workbench.png': '8b413759bec5e1763f4a4401242d132c8e1c1e5028bb2cc5334a2a250cceed55',
 }
 
+G1_CAMERA_PARTS = {
+    'hardware/g1/head_camera/head_camera_holder.stl',
+    'hardware/g1/head_camera/head_camera_holder+.stl',
+    'hardware/g1/wrist_camera/upper_ring_1.stl',
+    'hardware/g1/wrist_camera/upper_ring_2.stl',
+    'hardware/g1/wrist_camera/lower_ring.stl',
+    'hardware/g1/wrist_camera/camera_cover.stl',
+    'hardware/g1/wrist_camera/back_plate.stl',
+    'hardware/g1/wrist_camera/cable_clamp.stl',
+}
+
 
 def check_path(path):
     name = str(path)
@@ -43,7 +54,8 @@ def check_content(path, raw):
     if str(path) in REVIEWED_IMAGES:
         if digest != REVIEWED_IMAGES[str(path)]:
             raise ValueError(f'Review changed screenshot before shipping: {path}')
-    elif path.suffix.lower() == '.stl' and str(path).startswith('src/core/description/models/'):
+    elif str(path) in G1_CAMERA_PARTS or (
+            path.suffix.lower() == '.stl' and str(path).startswith('src/core/description/models/')):
         # The source meshes use binary STL: header, triangle count, then 50 bytes per triangle.
         if len(raw) != 84 + 50 * int.from_bytes(raw[80:84], 'little'):
             raise ValueError(f'Invalid binary STL: {path}')
@@ -116,6 +128,7 @@ def inspect(archive):
         raise ValueError(f'Unlisted ROS packages: {sorted(unexpected)}')
     required.update(drivers)
     required.update(REVIEWED_IMAGES)
+    required.update(G1_CAMERA_PARTS)
     required.update({'docs/checkpoints.md', 'docs/checkpoints.zh-CN.md', 'src/control/wbc/scripts/README.md'})
     required.update({'README.zh-CN.md', 'docs/workbench.md', 'docs/workbench.zh-CN.md',
                      'docs/deployment.md', 'docs/simulation.md', 'src/control/wbc/scripts/realtime_helper.py'})

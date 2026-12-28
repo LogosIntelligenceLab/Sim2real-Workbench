@@ -179,6 +179,8 @@ USB 设备已枚举不代表姿态已走 USB，应同时核对 `adb reverse --li
 
 ## 相机与视频部署
 
+G1 的[头部相机支架（宇树 SV1-25）](../hardware/g1/head_camera/)和[腕部相机支架（迎龙鑫 S858）](../hardware/g1/wrist_camera/)均提供 STL 文件。
+
 `./install.sh camera` 可独立安装采集节点。按[本机驱动配置](../configs/README.md#设备驱动)选择相机，
 用 `scripts/services/camera.sh ID --check` 检查驱动和设备匹配，按[服务说明](../scripts/services/README.md)
 安装 `sim2real-camera@ID.service`。外部 ROS 图像源可直接用于预览和视频回传。

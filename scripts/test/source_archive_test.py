@@ -36,10 +36,19 @@ class SourceArchiveTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             archive.check_content(PurePosixPath('docs/assets/other.png'), raw)
 
+    def test_camera_mounts(self):
+        for name in archive.G1_CAMERA_PARTS:
+            path = PurePosixPath(name)
+            with self.subTest(name=name):
+                archive.check_path(path)
+                archive.check_content(path, (archive.ROOT / path).read_bytes())
+
     def test_mesh(self):
         path = PurePosixPath('src/core/description/models/example/mesh.stl')
         mesh = bytes(80) + (1).to_bytes(4, 'little') + bytes(50)
         archive.check_content(path, mesh)
+        with self.assertRaises(ValueError):
+            archive.check_content(PurePosixPath('hardware/g1/head_camera/other.stl'), mesh)
         with self.assertRaises(ValueError):
             archive.check_content(path, mesh[:-1])
 
