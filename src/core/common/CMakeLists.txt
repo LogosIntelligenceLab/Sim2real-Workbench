@@ -16,6 +16,7 @@ if(SIM2REAL_WITH_VIEWER OR SIM2REAL_WITH_ONNX)
 endif()
 
 add_library(core STATIC src/config.cpp src/stream.cpp src/hash.cpp)
+set_target_properties(core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 ament_target_dependencies(core PUBLIC ament_index_cpp)
 target_link_libraries(core PUBLIC yaml-cpp Threads::Threads ${CMAKE_DL_LIBS} PRIVATE OpenSSL::Crypto)
