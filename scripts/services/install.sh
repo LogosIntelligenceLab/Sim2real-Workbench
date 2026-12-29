@@ -6,8 +6,18 @@ root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
 dry_run=false
 reload=true
 modules=()
+available=()
+declare -A definitions=()
+for file in "$root"/scripts/services/systemd/sim2real-*.service; do
+  unit="${file##*/}"
+  [[ "$unit" =~ ^sim2real-([a-z][a-z0-9_-]*)@?\.service$ ]] || { echo "Invalid unit: $unit" >&2; exit 1; }
+  module="${BASH_REMATCH[1]}"
+  [[ ! ${definitions[$module]+exists} ]] || { echo "Duplicate unit: $module" >&2; exit 1; }
+  definitions[$module]="$unit"
+  available+=("$module")
+done
 usage() {
-  echo "Usage: $0 [--dry-run] [--no-reload] [camera video xr workbench hand temperature voice]"
+  echo "Usage: $0 [--dry-run] [--no-reload] [${available[*]}]"
   echo 'Without module names, install all service definitions. Services are not enabled or started.'
 }
 while [[ $# -gt 0 ]]; do
@@ -15,21 +25,21 @@ while [[ $# -gt 0 ]]; do
     --dry-run) dry_run=true ;;
     --no-reload) reload=false ;;
     -h|--help) usage; exit 0 ;;
-    camera|video|xr|workbench|hand|temperature|voice) modules+=("$1") ;;
-    *) usage >&2; echo "Unknown service or option: $1" >&2; exit 2 ;;
+    *)
+      if [[ ! "$1" =~ ^[a-z][a-z0-9_-]*$ || ! ${definitions[$1]+exists} ]]; then
+        usage >&2; echo "Unknown service or option: $1" >&2; exit 2
+      fi
+      modules+=("$1") ;;
   esac
   shift
 done
-if (( ${#modules[@]} == 0 )); then modules=(camera video xr workbench hand temperature voice); fi
+if (( ${#modules[@]} == 0 )); then modules=("${available[@]}"); fi
 
 unitdir="$HOME/.config/systemd/user"
 bindir="$HOME/.local/libexec/sim2real"
 units=()
 for module in "${modules[@]}"; do
-  case "$module" in
-    camera|hand) units+=("sim2real-$module@.service") ;;
-    *) units+=("sim2real-$module.service") ;;
-  esac
+  units+=("${definitions[$module]}")
   [[ -x "$root/scripts/services/$module.sh" ]] || { echo "Missing launcher for $module" >&2; exit 1; }
 done
 for unit in "${units[@]}"; do

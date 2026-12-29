@@ -6,8 +6,7 @@
 #include <string>
 #include <nlohmann/json.hpp>
 #include <yaml-cpp/yaml.h>
-#include <unitree/robot/channel/channel_factory.hpp>
-#include <unitree/robot/g1/audio/g1_audio_client.hpp>
+#include "../../transport/audio.hpp"
 
 int main(int argc, char **argv) {
   try {
@@ -36,15 +35,9 @@ int main(int argc, char **argv) {
         throw std::runtime_error("invalid speaker ID");
     if (std::string(argv[1]) == "--check") return 0;
 
-    unitree::robot::ChannelFactory::Instance()->Init(domain, interface);
-    unitree::robot::g1::AudioClient audio;
-    audio.SetTimeout(timeout);
-    audio.Init();
+    robot_unitree::AudioTransport audio(domain, interface, timeout);
     if (std::string(argv[1]) == "--probe") {
-      uint8_t volume = 0;
-      const int code = audio.GetVolume(volume);
-      if (code) throw std::runtime_error("GetVolume returned " + std::to_string(code));
-      std::cout << nlohmann::json{{"volume", volume}}.dump() << std::endl;
+      std::cout << nlohmann::json{{"volume", audio.volume()}}.dump() << std::endl;
       return 0;
     }
     std::cout << "READY" << std::endl;
@@ -53,8 +46,7 @@ int main(int argc, char **argv) {
       auto request = nlohmann::json::parse(line);
       const auto message = request.at("text").get<std::string>();
       const auto language = request.at("language").get<std::string>();
-      const int code = audio.TtsMaker(message, speakers.at(language));
-      if (code) throw std::runtime_error("TtsMaker returned " + std::to_string(code));
+      audio.speak(message, speakers.at(language));
       std::cout << "OK" << std::endl;
     }
   } catch (const std::exception &e) {

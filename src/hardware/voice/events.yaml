@@ -1,4 +1,8 @@
 # Each group declares scheduling policy and localized messages.
+- priority: 5
+  ttl_ms: 3000
+  messages:
+    voice.test: ["语音测试。", "Voice test."]
 - group: wbc
   priority: 20
   ttl_ms: 2500

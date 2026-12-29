@@ -1,13 +1,29 @@
 # Service launchers and local initialization share one directory layout.
+sim2real_config_groups() {
+  local definition group flag stem
+  for definition in "$root"/scripts/services/checks/*.conf; do
+    read -r flag stem < "$definition" || return 78
+    [[ -n "$stem" ]] || continue
+    group="${definition##*/}"
+    echo "${group%.conf}"
+  done
+}
+
 sim2real_config_group() {
-  case "$1" in
-    cameras|cameras-*|camera-*) echo camera ;;
-    hands|hands-*|hand-*) echo hand ;;
-    pico-video|pico-video-*) echo video ;;
-    voice|voice-*) echo voice ;;
-    temperature|temperature-*) echo temperature ;;
-    *) echo "Unknown service configuration: $1" >&2; return 78 ;;
-  esac
+  local definition group flag stem match=""
+  for definition in "$root"/scripts/services/checks/*.conf; do
+    read -r flag stem < "$definition" || return 78
+    [[ -n "$stem" ]] || continue
+    group="${definition##*/}"
+    group="${group%.conf}"
+    case "$1" in
+      "$stem"|"$stem"-*|"$group"-*)
+        [[ -z "$match" ]] || { echo "Ambiguous service configuration: $1" >&2; return 78; }
+        match="$group" ;;
+    esac
+  done
+  [[ -n "$match" ]] || { echo "Unknown service configuration: $1" >&2; return 78; }
+  echo "$match"
 }
 
 sim2real_service_config() {

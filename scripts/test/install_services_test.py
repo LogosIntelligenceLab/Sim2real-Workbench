@@ -430,4 +430,7 @@ echo '{"voice_provider":"","temperature_provider":"lab_monitor"}'
 
 
 if __name__ == '__main__':
+    # The minimal install profile runs this entry point directly.
+    from inspect_setup_test import InspectSetupTest
+
     unittest.main()

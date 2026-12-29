@@ -1,0 +1,13 @@
+find_package(ament_index_cpp REQUIRED)
+add_library(camera_videohub MODULE driver.cpp)
+robot_camera_register_driver(unitree_videohub camera_videohub)
+target_link_libraries(camera_videohub PRIVATE ament_index_cpp::ament_index_cpp Threads::Threads)
+target_compile_options(camera_videohub PRIVATE -Wall -Wextra)
+
+if(BUILD_TESTING)
+  add_executable(videohub_test test.cpp driver.cpp)
+  target_link_libraries(videohub_test PRIVATE robot_camera::driver ament_index_cpp::ament_index_cpp Threads::Threads)
+  target_compile_options(videohub_test PRIVATE -UNDEBUG)
+  add_test(NAME camera_videohub_test COMMAND videohub_test)
+  set_tests_properties(camera_videohub_test PROPERTIES TIMEOUT 10)
+endif()

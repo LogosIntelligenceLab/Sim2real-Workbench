@@ -8,3 +8,9 @@ if(SIM2REAL_UNITREE_TEMPERATURE)
   list(JOIN selected_models "," temperature_models)
   add_subdirectory(temperature)
 endif()
+
+add_executable(unitree_videohub videohub.cpp)
+target_link_libraries(unitree_videohub PRIVATE unitree_sdk2)
+unitree_helper(unitree_videohub)
+ament_index_register_resource(robot_camera_helpers PACKAGE_NAME unitree_videohub
+  CONTENT "lib/${PROJECT_NAME}/unitree_videohub")

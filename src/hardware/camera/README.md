@@ -29,6 +29,33 @@ ros2 run robot_camera camera_node --driver uvc --check-driver
 `--list-drivers` 列出 ament 索引中的驱动 ID。`--driver ID --check-driver` 加载动态库并验证工厂和 ABI。
 附带 `--camera NAME` 后还会运行驱动的参数检查。以上步骤都不验证设备是否能出图。
 
+## Unitree VideoHub 网络前摄
+
+支持通过 [VideoHub GetImageSample](https://github.com/unitreerobotics/unitree_sdk2_python/pull/168/files) 返回 JPEG 的设备。用已安装的 [SDK2](../unitree/README.md) 构建 `robot_unitree` 和 `robot_camera`。前者提供只读取帧的独立进程，后者安装 `unitree_videohub` 插件。取流程序由提供方在 ament 的 `robot_camera_helpers/unitree_videohub` 注册相对于安装前缀的可执行文件路径。升级时同步重建两个包，先检查加载的 overlay 中有该注册项。无需 Python SDK 或 SV1 初始化器。先确认设备提供该服务，且没有其他节点发布同一视角。
+
+以下是 R1 前摄示例。将网卡写入本机 `runtime.env` 的 `SIM2REAL_ROBOT_INTERFACE`，在 `configs/local/<robot>/camera/cameras.yaml` 中引用它。
+
+```yaml
+head_rgb:
+  driver: unitree_videohub
+  device: "${SIM2REAL_ROBOT_INTERFACE}"
+  width: 1280
+  height: 720
+  fps: 10
+```
+
+宽高用于核对服务返回的 JPEG。帧率限制每秒请求数，按链路带宽选 1–30。时间戳为主机收到回复的时间，无法推断传感器曝光时间。单次 RPC 超时跳过该帧并累计到元数据的 `videohub_timeouts`，已接收完整负载但 JPEG 标记残缺时丢弃该帧并累计 `bad_buffers`，持续无帧由节点看门狗处理。
+
+```bash
+source .env
+scripts/services/camera.sh head_rgb --check
+# 按部署指南启用对应相机服务后验证
+.venv/bin/python src/hardware/camera/test/check_camera_stream.py \
+  --metadata-topic /camera/head_rgb/frame_metadata --frames 30
+```
+
+工作台相机模块只管理预览。按[部署指南](../../../docs/deployment.md#本机采集与导出)分别检查采集方案和导出配置。
+
 ## 仅 SV1 需要相机 SDK
 
 默认同时安装 `uvc`、`sv1` 驱动，`BUILD_SV1=OFF` 仅跳过 SV1 初始化助手的构建。

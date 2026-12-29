@@ -24,6 +24,18 @@
 常驻服务启动均经过 `scripts/services/`，服务定义不写用户名、项目绝对路径或设备参数。
 启动脚本按自身真实路径定位项目，因此项目可放在不同目录。
 
+## 注册服务和只读检查
+
+每个常驻服务有三份文件，名称使用同一个模块 ID。安装器和[整机检查工具](../../docs/skills/sim2real/scripts/inspect_setup.py)从 `systemd/sim2real-*.service` 发现服务，不需要再维护模块列表。
+
+1. 在 `systemd/` 添加 `sim2real-<模块>.service` 或 `sim2real-<模块>@.service`。后者按实例启动，使用 `%i` 传入配置 ID。一个模块只选一种形式。
+2. 提供可执行的 `<模块>.sh`，按真实路径加载环境。检查参数必须只检查配置和依赖，不能启动常驻进程、运动、试音或录制。
+3. 在 [checks/](checks/) 添加 `<模块>.conf`。单行以空格分隔，第一个字段为只读参数 `--check` 或 `--check-driver`，第二个字段为本机主配置文件名，省略 `.yaml`。无主配置的单实例服务可省略第二个字段。`--preflight` 保留给工作台的临时状态目录与 JSON 预检协议。
+
+例如 [camera.conf](checks/camera.conf) 声明 `--check cameras`。初始化器将 `cameras.yaml.example`、`cameras-*.yaml.example` 和 `camera-*.yaml.example` 放入所选机型的本机 camera 目录。名称前缀必须唯一。完整检查把主配置顶层的每个键作为实例 ID，按 `camera.sh ID --check` 检查。实际安装的设备由部署方盘点，未使用的模板占位项应在本机配置中删除。
+
+新增服务后运行 `scripts/services/install.sh --dry-run` 和 `.venv/bin/python scripts/test/inspect_setup_test.py`。用[完整预检](../../docs/deployment.md#6-离线预检)确认缺少该服务时会明确报错，并在上线后核对每个单元和真实数据。
+
 ## 安装服务定义
 
 先按[真机部署指南](../../docs/deployment.md)构建程序，运行 `./scripts/init_local_configs.sh` 补齐缺失的

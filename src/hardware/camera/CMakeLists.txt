@@ -25,6 +25,7 @@ include(cmake/register_driver.cmake)
 
 add_subdirectory(drivers/uvc)
 add_subdirectory(drivers/sv1)
+add_subdirectory(drivers/videohub)
 
 add_library(camera_publish INTERFACE)
 target_include_directories(camera_publish INTERFACE src ${OpenCV_INCLUDE_DIRS})

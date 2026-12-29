@@ -8,13 +8,17 @@ if [[ ${1:-} == --robot ]]; then
   export SIM2REAL_ROBOT="$2"
   shift 2
 fi
-if (( $# == 0 )); then set -- camera hand video voice temperature; fi
+groups="$(sim2real_config_groups)"
+mapfile -t configurable <<< "$groups"
+if (( $# == 0 )); then set -- "${configurable[@]}"; fi
 declare -A selected=()
 for module in "$@"; do
-  case "$module" in
-    runtime|camera|hand|video|voice|temperature|recorder|export) selected[$module]=1 ;;
-    *) echo "Usage: $0 [--robot ID] [runtime|camera|hand|video|voice|temperature|recorder|export ...]" >&2; exit 2 ;;
-  esac
+  if [[ "$module" != runtime && "$module" != recorder && "$module" != export ]] &&
+      ! grep -Fxq -- "$module" <<< "$groups"; then
+    echo "Usage: $0 [--robot ID] [runtime ${configurable[*]} recorder export ...]" >&2
+    exit 2
+  fi
+  selected[$module]=1
 done
 
 copy_missing() {

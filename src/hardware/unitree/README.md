@@ -13,7 +13,7 @@
 | --- | --- |
 | [models/g1](models/g1/) | G1 29 关节 I/O 和既有 G1 IPC |
 | [transport](transport/) | SDK 构建接入、HG 原生协议、CRC、代理和子进程运行循环 |
-| [services](services/) | 运动模式释放，G1 可选的 TTS 驱动 |
+| [services](services/) | 运动模式释放，按机型声明的 TTS 驱动 |
 | [vendor/unitree_sdk2](vendor/unitree_sdk2/) | 外部 SDK 的来源、二进制校验值和许可声明 |
 
 运动模式释放使用 SDK 的 `b2::MotionSwitcherClient`。接入新型号时核对服务名、
@@ -39,17 +39,19 @@ API 版本和参数协议。只有已实现并通过硬件验证的设备才应�
 
 | 程序（均安装在 `lib/robot_unitree/`） | 用途 |
 | --- | --- |
-| `unitree_voice` | G1 TTS 驱动，由语音服务以 `--stream --config FILE` 启动 |
+| `unitree_voice` | 按机型能力注册的 TTS 驱动，由语音服务以 `--stream --config FILE` 启动 |
 | `g1_io_sidecar` | G1 LowState/LowCmd；父进程退出或命令流过期时停止发送 |
-
+| `unitree_videohub` | 按需读取网络相机图像，通过 ament 资源索引向 [VideoHub 驱动](../camera/README.md#unitree-videohub-网络前摄)提供程序路径 |
 | `unitree_release_motion` | `--interface` 指定网卡，释放高层运动模式；由真机 WBC 启动脚本调用 |
 
 I/O 子进程保持 2 ms 命令发送、10 ms 状态传输、100 ms 命令流看门狗及写入确认。
 它只在收到父进程命令后开始发 LowCmd。语音、温度、I/O 继续是独立进程，
 温度模块负责告警判定与重复间隔，[统一语音服务](../voice/README.md)负责告警优先级和过期处理。
 只有启用语音的 G1 安装额外保留 `g1_voice` 符号链接和 `<robot_unitree/g1/voice.hpp>` 兼容入口。
+当前固定 SDK2 版本把音频 RPC 客户端放在 g1 命名空间。[音频传输适配](transport/audio.hpp)封装该接口。只有确认兼容此协议的机型才声明 `VOICE`。其他协议由独立驱动提供，按机型声明 `voice_provider`。
+
 播报沿用机器人当前音量。[驱动参数](services/voice/voice-unitree_voice.yaml.example)保存在
-`configs/local/g1/voice/voice-unitree_voice.yaml`。运行 `ros2 run robot_unitree unitree_voice --check --config configs/local/g1/voice/voice-unitree_voice.yaml`
+`configs/local/<robot>/voice/voice-unitree_voice.yaml`。运行 `ros2 run robot_unitree unitree_voice --check --config "configs/local/$SIM2REAL_ROBOT/voice/voice-unitree_voice.yaml"`
 离线检查配置。改用 `--probe` 可只读查询设备音量。
 LowState 订阅在释放 SDK channel 前显式关闭原生 DDS reader，等待回调退出；
 该清理也覆盖启动等待超时，避免最后一个引用在回调期间释放导致退出断言。
@@ -67,10 +69,10 @@ SDK 后台线程保持普通调度。设置或核验失败会阻止开始发送�
 | 选项 | 默认 | 说明 |
 | --- | --- | --- |
 | `SIM2REAL_UNITREE_MODELS` | `g1` | 选择一个或多个机型，多个用分号分隔 |
-| `SIM2REAL_UNITREE_VOICE` | `ON` | 所选机型包含 G1 时构建普通语音提示 |
+| `SIM2REAL_UNITREE_VOICE` | `ON` | 所选机型声明 VOICE 时构建普通语音提示 |
 | `SIM2REAL_UNITREE_TEMPERATURE` | `ON` | 为已选机型构建 HG 温度插件，与语音独立 |
 
-以下第一条关闭温度和语音，无需 `idlc`。第二条启用默认服务，需要 `idlc`。按需选一条，准备 SDK 的方法见下文。
+完整部署使用第二条命令启用默认服务，需要 `idlc`。第一条仅用于最小构建，关闭温度和语音，无需 `idlc`。切换构建方式时复查 CMake 缓存和实际安装的驱动。准备 SDK 的方法见下文。
 
 ```bash
 SIM2REAL_UNITREE_MODELS=g1 SIM2REAL_UNITREE_VOICE=OFF SIM2REAL_UNITREE_TEMPERATURE=OFF ./install.sh unitree --tests
