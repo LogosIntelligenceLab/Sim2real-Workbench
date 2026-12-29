@@ -85,6 +85,7 @@ VR 提供处理后的 `closure`，标准人体输入可提供每侧 15 个手指
 | --- | --- | --- |
 | `gmr.json` | G1 默认 GMR / IK，支持 VR 和仿真人体文件 | 无模型权重 |
 | `umr.json` | 中性 SMPL-H 到机器人表面匹配 | 原生 Clarabel 和对应资产 |
+| `smr.json` | G1 的 SMR 实验性逐帧重定向 | `robot_smr`、ONNX Runtime 和 SMR 流式资产 |
 
 `gmr` 与 `ik` 使用同一求解器。
 GMR / IK可用 `--actual-human-height` 指定身高（米），留空时在启动和重置时采样 0.5 秒估计。
@@ -94,6 +95,38 @@ UMR 根据骨架测量腿长，跳过公共身高采样并忽略外部身高值�
 ```bash
 scripts/reference.sh --target simulator --body-only --retarget-config configs/robots/g1/retarget/gmr.json --check
 ```
+
+## SMR
+
+[SMR-G1-v1.0](https://huggingface.co/SuLvXiangXin/SMR-G1-v1.0) 为 G1 提供 50 Hz 重定向。[G1 配置](../../../configs/robots/g1/retarget/smr.json)默认开启双臂碰撞修正，首次有效姿态用于腿长标定。跟踪控制器单独选择。
+
+在仓库根目录下载窗口模型、校验并生成流式模型。转换器需要全新的目标目录。如果 `checkpoints/smr/g1` 已存在，先在其他目录验证，保留原有资产。
+
+```bash
+(
+  set -e
+  repo=https://huggingface.co/SuLvXiangXin/SMR-G1-v1.0
+  rev=42881be810803b3af0525b05023681e6ab530316
+  src=checkpoints/SMR-G1-v1.0
+  mkdir -p "$src"
+  for file in window.onnx SHA256SUMS; do
+    curl -fLsS --retry 3 "$repo/resolve/$rev/$file" -o "$src/$file"
+  done
+  (cd "$src" && sha256sum -c SHA256SUMS)
+  uv run --no-project --python 3.10 --with onnx==1.19.1 python \
+    src/motion/smr/tools/prepare_stream.py "$src/window.onnx" checkpoints/smr/g1
+)
+```
+
+保留输出目录中的 `window.onnx`、`stream.onnx` 和 `manifest.json`。转换器与插件共用[版本契约](../smr/tools/g1.json)，校验窗口模型与流式模型的 SHA-256 配对。插件还逐项核对输出关节顺序、几何参数和尺度，再映射到机型关节顺序。预检报错时，请按上面的固定版本在新目录重新转换，保留原目录供回退。不要手改清单。公开包无需 `--metadata`。清单中的 `unverified` 表示转换时没有传入训练端对照报告。文件校验只确认下载完整，ONNX 与 PyTorch 的输出可能存在数值差异。
+
+默认安装、`platform`、`simulation` 和 `full` 已包含 [SMR 插件](../smr)。只构建 Reference 时使用 `./install.sh reference --with-onnx`。完成构建后运行仿真预检。
+
+```bash
+scripts/reference.sh --target simulator --body-only --retarget-config configs/robots/g1/retarget/smr.json --check
+```
+
+若构建时启用了 `--tests`，可在 `source .env` 后运行 `(cd build/robot_smr && ctest -V -R '^smr_stream$')`。确认输出包含 764 帧的误差结果。缺少模型时测试会跳过。
 
 ## 接入独立 Retarget 后端
 

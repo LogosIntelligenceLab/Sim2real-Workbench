@@ -40,7 +40,10 @@ inline void resolve_model_paths(Json &config, bool viewer_with_hands = false,
       const auto* env = variable && !path.empty() ? std::getenv(variable) : nullptr;
       field = env && *env ? std::string(env) : fallback;
     } else if (!config_path.empty() && fs::path(path).is_relative()) {
-      field = (fs::absolute(config_path).parent_path() / path).lexically_normal().string();
+      // Installed profile directories can be symlinks. Resolve the directory
+      // before applying ".." in a profile-relative checkpoint path.
+      const auto directory = fs::weakly_canonical(fs::absolute(config_path).parent_path());
+      field = (directory / path).lexically_normal().string();
     }
   };
   // The layout owns the model paths. A solver can omit the IK model entirely.

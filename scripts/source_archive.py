@@ -114,7 +114,7 @@ def inspect(archive):
                      'assemble.py', 'two_axis.json', 'vla_two_axis.yaml', 'grip.json'))
     modules = (
         'core/common', 'core/interfaces', 'core/description',
-        'motion/human_input', 'motion/hand_mapping', 'motion/ik_common', 'motion/retarget', 'motion/planner', 'motion/reference',
+        'motion/human_input', 'motion/hand_mapping', 'motion/ik_common', 'motion/retarget', 'motion/smr', 'motion/planner', 'motion/reference',
         'control/wbc', 'simulation/simulator', 'workbench', 'data/recorder', 'data/dataset_tools',
         'hardware/common', 'hardware/examples/demo_bot', 'hardware/camera/examples/pattern', 'hardware/hand/examples/two_axis',
         'hardware/temperature', 'hardware/voice',
@@ -145,6 +145,9 @@ def inspect(archive):
         'scripts/templates/robot.env.example', 'scripts/templates/robots/g1.env.example',
         'src/hardware/examples/demo_bot/configs/robot.yaml',
         'src/hardware/examples/demo_bot/configs/recorder.yaml', 'src/hardware/examples/demo_bot/configs/export.yaml',
+        'configs/robots/g1/retarget/smr.json', 'src/motion/smr/tools/prepare_stream.py',
+        'src/motion/smr/tools/g1.json', 'src/motion/smr/src/arm_projection.cpp',
+        'src/motion/smr/src/contract.hpp.in', 'src/motion/smr/test/contract_test.cpp',
         'src/motion/planner/examples/g1/replay.yaml', 'src/motion/reference/test/fixtures/g1/reference.yaml',
         'src/workbench/examples/g1/presets.json',
     })
