@@ -36,14 +36,16 @@ if(TARGET robot_common::inference AND EXISTS "${planner_model}")
   file(SHA256 "${planner_model}" planner_digest)
   get_filename_component(planner_cache
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../out/planner-cache/${planner_digest}.engine" ABSOLUTE)
+  get_filename_component(planner_metadata
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../out/planner-cache/${planner_digest}.json" ABSOLUTE)
   if(PLANNER_TRT_LIBRARY AND PLANNER_CUDART_LIBRARY AND PLANNER_TRT_INCLUDE AND PLANNER_CUDA_INCLUDE
-     AND EXISTS "${planner_cache}")
+     AND EXISTS "${planner_cache}" AND EXISTS "${planner_metadata}")
     file(SHA256 "${planner_cache}" engine_digest)
     target_sources(motionplanner PRIVATE src/backends/motionplanner/planner_trt.cpp)
     target_include_directories(motionplanner PRIVATE ${PLANNER_TRT_INCLUDE} ${PLANNER_CUDA_INCLUDE})
-    target_link_libraries(motionplanner PRIVATE ${PLANNER_TRT_LIBRARY} ${PLANNER_CUDART_LIBRARY})
+    target_link_libraries(motionplanner PRIVATE nlohmann_json::nlohmann_json ${PLANNER_TRT_LIBRARY} ${PLANNER_CUDART_LIBRARY})
     target_compile_definitions(motionplanner PRIVATE MOTIONPLANNER_CACHE="${planner_cache}"
-      MOTIONPLANNER_ONNX_SHA="${planner_digest}" MOTIONPLANNER_ENGINE_SHA="${engine_digest}")
+      MOTIONPLANNER_METADATA="${planner_metadata}" MOTIONPLANNER_ONNX_SHA="${planner_digest}" MOTIONPLANNER_ENGINE_SHA="${engine_digest}")
   endif()
   set_target_properties(motionplanner PROPERTIES INSTALL_RPATH "$ORIGIN")
   robot_common_register_backend(robot_planner g1_motionplanner motionplanner)

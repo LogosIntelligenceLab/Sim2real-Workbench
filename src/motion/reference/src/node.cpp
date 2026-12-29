@@ -325,18 +325,31 @@ int main(int argc,char** argv){
   const auto available=[](auto inspect){
     try { inspect(); return true; } catch(const std::exception&) { return false; }
   };
-  const bool has_planner=planner_configured && available(planner_config);
+  // An explicit Planner start or --preload-planner makes the model mandatory.
+  // Live multi-mode sessions otherwise try it once, before announcing readiness.
+  const bool planner_required=reference::uses_planner(initial)||preload_planner;
+  std::string planner_startup_error;
+  bool has_planner=false;
+  if(planner_required||(planner_configured&&!standalone&&!file_input)){
+    try {
+      pc=planner_config();
+      has_planner=true;
+    } catch(const std::exception& e){
+      if(planner_required)throw;
+      planner_startup_error=e.what();
+    }
+  }
   const bool has_vla=vla_configured && available([&]{
     standing_pose();
     reference::load_vla(vla_path,layout,limits,hands,target,vla_options,nullptr,true);
   });
   const bool python_enabled=has_python && py && available([&]{ standing_pose(); python_endpoint(); });
   reference::HybridFusion fusion;
-  const bool hybrid_compatible=[&]{
+  bool hybrid_compatible=[&]{
     if(standalone||file_input||layout.robot!=reference::HybridFusion::robot||
        layout.size()!=reference::HybridFusion::joint_count||!human_source.supports_hybrid)return false;
     try {
-      if(!has_planner||!planner_config().allow_hybrid)return false;
+      if(!has_planner||!pc.allow_hybrid)return false;
       const auto profile=YAML::LoadFile(planner_path);
       if(profile["planner_only"].as<bool>(false)||
          (target!="simulator"&&!profile["allow_hybrid_robot"].as<bool>(false)))return false;
@@ -351,6 +364,23 @@ int main(int argc,char** argv){
     return true;
   }();
   if(initial=="retarget+planner"&&!hybrid_compatible)throw std::invalid_argument("Hybrid requires a compatible G1 reference, input and Planner approved for this target");
+  auto start_planner = [&]() -> std::unique_ptr<reference::PlannerWorker> {
+    const double timeout = y["planner_startup_timeout_s"].as<double>(5.);
+    if (!std::isfinite(timeout) || timeout <= 0 || timeout > 300)
+      throw std::invalid_argument("Invalid planner_startup_timeout_s (expected 0 < seconds <= 300)");
+    using Clock = std::chrono::steady_clock;
+    const auto deadline = Clock::now() +
+        std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(timeout));
+    auto worker = std::make_unique<reference::PlannerWorker>(
+        [config = pc] { return planner::make_planner(config); }, capacity);
+    while (!worker->wait_until(std::min(deadline, Clock::now() + std::chrono::milliseconds(50)))) {
+      if (!check && !rclcpp::ok()) return nullptr;
+      if (Clock::now() >= deadline)
+        throw std::runtime_error("Planner initialization timed out after " + std::to_string(timeout) + " s");
+    }
+    if (!worker->ready()) throw std::runtime_error(worker->error());
+    return worker;
+  };
   if(check){
    if(initial=="vla")reference::load_vla(vla_path,layout,limits,hands,target,vla_options,nullptr);
    if(initial=="vla"||initial=="python")standing_pose();
@@ -360,10 +390,7 @@ int main(int argc,char** argv){
     retarget::validate_source(ro,rc);
     retarget::make_retargeter(rc);
    }
-   if(reference::uses_planner(initial)||preload_planner){
-    auto backend=planner::make_planner(planner_config());
-    if(capacity<backend->history_frames())throw std::invalid_argument("History capacity is smaller than Planner history");
-   }
+   if(planner_required)start_planner();
    std::cout<<"Reference "<<initial<<" contracts passed; no ROS publishers started\n";return 0;
   }
   rclcpp::init(0,nullptr);
@@ -377,22 +404,23 @@ int main(int argc,char** argv){
   std::optional<retarget::Pipeline> retarget;
   if (!standalone) retarget.emplace(ro,rc);
   std::unique_ptr<reference::PlannerWorker> planner;
-  auto ensure_planner=[&](const std::string& mode){
-   if(!planner){
-    pc=planner_config();
-    planner=std::make_unique<reference::PlannerWorker>([config=pc]{return planner::make_planner(config);},capacity);
-   }else if(reference::uses_planner(mode)&&std::find(pc.allowed_targets.begin(),pc.allowed_targets.end(),target)==pc.allowed_targets.end())throw std::invalid_argument("Planner configuration forbids this target");
-  };
-  if(reference::uses_planner(initial))ensure_planner(initial);
-  if(preload_planner){
-   ensure_planner("planner");
-   // Large model optimization/loading must finish before startup readiness and
-   // WBC entry. Mode switches then reuse the resident worker without cold-load spikes.
-   while(rclcpp::ok()&&!planner->ready()){
-    if(!planner->error().empty())throw std::runtime_error(planner->error());
-    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  if(has_planner){
+   const auto started=mono();
+   try {
+    planner=start_planner();
+    if(!planner)return 0;
+    RCLCPP_INFO(node->get_logger(),"Planner %s ready in %.1f ms",pc.backend.c_str(),(mono()-started)/1e6);
+   } catch(const std::exception& e){
+    if(planner_required)throw;
+    planner_startup_error=e.what();
+    planner.reset();
+    pc=planner::Config{};
+    has_planner=false;
+    hybrid_compatible=false;
    }
   }
+  if(!planner_startup_error.empty())
+   RCLCPP_WARN(node->get_logger(),"Planner switching disabled: %s",planner_startup_error.c_str());
   double hip_bend=0;
   const std::string stream=uuid();uint64_t seq=0,vr_received=0,vr_seq=0,last_output=0,last_human=~uint64_t(0),last_status=0,last_ground_completions=0;
   std::string vr_stream,error,candidate_error;bool paused=false,retarget_anchor_pending=false,replay_anchor_pending=false;retarget::Buttons edges, modified_edges, mode_edges;
@@ -487,7 +515,8 @@ int main(int argc,char** argv){
      throw std::runtime_error("This profile supports only " + initial);
    if(mode=="retarget+planner"&&!hybrid_compatible)throw std::runtime_error("This profile does not support retarget+planner");
    require_mode(mode);
-   if(reference::uses_planner(mode))ensure_planner(mode);
+   if(reference::uses_planner(mode)&&!planner)
+    throw std::runtime_error("Planner unavailable at startup: "+planner_startup_error);
    if(mode=="python"){ensure_python();if(!inference_standing)inference_standing=standing_pose().first;}
    if(mode=="vla")ensure_vla();
    const auto prior=session.requested();
@@ -987,7 +1016,7 @@ int main(int argc,char** argv){
     }
    }
    if(now-last_status>200000000){
-    const auto retarget_error=retarget?retarget->error():std::string{},planner_error=planner?planner->error():std::string{};
+    const auto retarget_error=retarget?retarget->error():std::string{},planner_error=planner?planner->error():planner_startup_error;
     // Only a latched interruption needs speech; automatic recovery stays silent.
     const bool pico_active=reference::uses_retarget(session.requested())&&input_status.value("enabled",false);
     const bool pico_manual=pico_active&&input_status.value("manual_resume_required",false);

@@ -135,10 +135,10 @@ class RosReferenceLink final : public ReferenceLink {
     return states_[sim];
   }
   void mode(bool sim, const std::string& source) override {
-    if (source == "retarget+planner") {
+    if (source == "planner" || source == "retarget+planner") {
       const auto modes = state(sim).value("supported_modes", std::vector<std::string>{});
       if (std::find(modes.begin(), modes.end(), source) == modes.end())
-        throw std::runtime_error("请先停止并重新启动 Reference，以启用 retarget+planner");
+        throw std::runtime_error("Reference 尚未就绪或不支持 " + source + "，请检查 Planner 配置和启动日志");
     }
     command(sim, Json{{"mode", source}});
   }

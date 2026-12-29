@@ -99,7 +99,7 @@ std::vector<std::string> Workbench::default_command(const std::string& task, boo
     if (input.contains("clip"))
       cmd.insert(cmd.end(), {"--human-file",
                              (root_ / "src/motion/reference/examples" / runtime_layout().robot / input.at("clip").get<std::string>()).string()});
-    // Reference loads the selected planner lazily when switching modes.
+    // Reference checks optional Planner availability before advertising mode switches.
     const auto planner = selected_planner_config();
     if (!planner.empty() && !input.value("retarget_only", false))
       cmd.insert(cmd.end(), {"--planner-config", profile_path("planner", planner).string()});

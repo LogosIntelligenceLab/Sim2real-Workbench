@@ -86,9 +86,8 @@ allowed_targets: [simulator]
 
 [G1 配置](../../../configs/robots/g1/planner/motionplanner.yaml) 直接指向
 `checkpoints/planner/motionplanner/planner.onnx`。该目录只需要一个独立的 ONNX 文件。
-构建前从 [MotionPlanner-G1-v1.0](https://huggingface.co/SuLvXiangXin/MotionPlanner-G1-v1.0) 下载 `planner.onnx` 到上述目录，运行 `./install.sh planner --with-onnx --tests` 或 `./install.sh reference --with-onnx --tests`。构建时检测到模型和推理库后注册 `g1_motionplanner`。若本机已有针对该文件生成的 TensorRT 缓存，将其放在
-`out/planner-cache/<ONNX 文件的 SHA256>.engine`，重新构建插件。
-运行时仅当模型与缓存都通过构建时的哈希校验才启用加速，否则通过 ONNX Runtime 直接推理。
+构建前从 [MotionPlanner-G1-v1.0](https://huggingface.co/SuLvXiangXin/MotionPlanner-G1-v1.0) 下载 `planner.onnx` 到上述目录，运行 `./install.sh planner --with-onnx --tests` 或 `./install.sh reference --with-onnx --tests`。构建时检测到模型和推理库后注册 `g1_motionplanner`。需要 TensorRT 加速时，在目标机上用装有 ONNX 的 Python 环境执行 `python3 src/motion/planner/tools/build_engine.py`，然后重新构建 Planner 插件。
+`out/planner-cache/` 下以 ONNX 摘要命名的 `.engine` 和 `.json` 必须配套。运行时核对模型、引擎摘要、TensorRT 版本和设备标识，未通过时使用 ONNX Runtime。
 每次更换权重后，检查完整推理时间是否满足每 100 ms 更新 5 帧的要求。
 
 模型接收世界坐标下的 15 帧 Motion38、目标、速度指令和 30 帧噪声。

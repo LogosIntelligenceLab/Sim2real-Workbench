@@ -78,7 +78,7 @@ def main(binary, workspace, mode=None):
                 assert {p['name'] for p in report['policies']} == {'velocity', 'mimiclite'}
                 assert {i['path'] for i in report['issues']} == {
                     p['policy_config'] for p in profile['policies'].values()}
-            # Switching modes is lazy, so Retarget never needs a Planner artifact.
+            # Optional preloading must not make Planner a Retarget prerequisite.
             command = api('status')['modules']['retarget']['command']
             assert '--preload-planner' not in command
             if mode == '--native':

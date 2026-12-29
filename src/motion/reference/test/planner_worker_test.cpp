@@ -47,6 +47,22 @@ template<class Predicate> void wait_for(Predicate ready){
  assert(ready());
 }
 int main(){
+ // A loader returning after timeout must release its captures without
+ // entering the session or touching a destroyed PlannerWorker.
+ std::promise<void> unblock;
+ auto lifetime=std::make_shared<int>(0);
+ std::weak_ptr<int> released=lifetime;
+ {
+   reference::PlannerWorker blocked([gate=unblock.get_future().share(),lifetime] {
+     gate.wait();
+     return std::make_unique<Delayed>();
+   },16);
+   lifetime.reset();
+   assert(!blocked.wait_until(Clock::now()+std::chrono::milliseconds(20)));
+ }
+ assert(!released.expired());
+ unblock.set_value();
+ wait_for([&]{return released.expired();});
  // Loading waits in the worker, never in the publisher's constructor.
  std::promise<void> release;auto gate=release.get_future().share();
  reference::PlannerWorker worker([gate]{gate.wait();return std::make_unique<Delayed>();},16);

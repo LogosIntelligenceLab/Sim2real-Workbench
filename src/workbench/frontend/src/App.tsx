@@ -204,7 +204,8 @@ export default function App() {
   const humanInputMode=['retarget','retarget+planner'].includes(selectedReferenceMode);
   const retargetConfigs=(hybridMode?hybridRetargets:undefined)??data?.retarget_configs??[];
   const availablePlans=hybridMode?hybridConfigs:plannerConfigs;
-  const supportsMode=(mode:string)=>!referenceActive||!referenceStatus?.supported_modes||referenceStatus.supported_modes.includes(mode);
+  const supportsMode=(mode:string)=>!referenceActive||
+    (referenceStatus?.supported_modes?.includes(mode)??(mode!=='planner'&&mode!=='retarget+planner'));
   const canRetarget=data?.capabilities?.retarget!==false;
   const referenceAvailable=data?.capabilities?.reference??canRetarget;
   const canPlan=referenceAvailable&&!data?.retarget_only;

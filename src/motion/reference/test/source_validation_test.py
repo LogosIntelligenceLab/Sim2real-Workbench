@@ -58,10 +58,14 @@ def main(binary,directory):
             until=time.monotonic()+.5
             while time.monotonic()<until:rclpy.spin_once(node,timeout_sec=.02)
         try:
-            # Valid backend, unavailable trajectory: loading is deferred to a mode request.
+            # An optional backend with missing weights must never be advertised.
             pc=yaml.safe_load((root/'src/motion/planner/examples/g1/replay.yaml').read_text())
-            pc.update(artifact=str(base/'missing-trajectory.txt'), planner_only=False)
+            pc.update(artifact=str(base/'missing-trajectory.txt'), planner_only=False, allow_hybrid=True)
             planner_path=base/'planner.yaml';planner_path.write_text(yaml.safe_dump(pc))
+            for args in (['--initial-mode','planner'], ['--preload-planner']):
+                check=subprocess.run([*common,'--planner-config',str(planner_path),'--check',*args],
+                                     capture_output=True,text=True)
+                assert check.returncode!=0,check.stdout
             log_path=base/'retarget.log'
             with log_path.open('w') as log:
                 process=subprocess.Popen([*common,'--planner-config',str(planner_path)],stdout=log,stderr=subprocess.STDOUT)
@@ -70,13 +74,49 @@ def main(binary,directory):
                     while time.monotonic() < deadline and (not references or not statuses or statuses[-1]['holding']):
                         pump(.1, process, True)
                     assert references and statuses and not statuses[-1]['holding'],(statuses[-3:],log_path.read_text())
-                    start=len(references);commands.publish(String(data='{"mode":"planner"}'))
-                    pump(1.,process,True)
-                    assert len(references)>start+30
-                    assert statuses[-1]['mode']=='retarget' and statuses[-1]['planner_error'],statuses[-3:]
+                    assert statuses[-1]['planner_error'] and not statuses[-1]['keyboard_velocity']
+                    assert not {'planner','retarget+planner'}.intersection(statuses[-1]['supported_modes'])
+                    epoch=statuses[-1]['epoch']
+                    for mode in ('planner','retarget+planner'):
+                        start=len(references)
+                        commands.publish(String(data=json.dumps({'mode':mode})))
+                        pump(1.,process,True)
+                        assert len(references)>start+30 and statuses[-1]['error'],statuses[-3:]
+                        assert statuses[-1]['mode']==statuses[-1]['requested_mode']=='retarget'
+                        assert statuses[-1]['epoch']==epoch and not statuses[-1]['holding']
                     commands.publish(String(data='{"mode":"retarget"}'));pump(.8,process,True)
                     assert statuses[-1]['requested_mode']=='retarget' and not statuses[-1]['holding'],statuses[-3:]
                 finally:stop(process)
+            # A replay FIFO with no writer blocks the plugin in open(). Neither
+            # mandatory checks nor the optional worker's destructor may hang.
+            fifo = base / "blocked.motion"
+            os.mkfifo(fifo)
+            pc.update(artifact=str(fifo))
+            planner_path.write_text(yaml.safe_dump(pc))
+            profile = yaml.safe_load((root / "configs/robots/g1/reference.yaml").read_text())
+            profile["planner_startup_timeout_s"] = .2
+            config_path = base / "timeout.yaml"
+            config_path.write_text(yaml.safe_dump(profile))
+            blocked = [*common, "--planner-config", str(planner_path), "--config", str(config_path)]
+            for args in (["--preload-planner", "--check"], ["--initial-mode", "planner"]):
+                check = subprocess.run([*blocked, *args], capture_output=True, text=True, timeout=6)
+                assert check.returncode != 0 and "timed out" in check.stderr, check
+            references.clear()
+            statuses.clear()
+            log_path = base / "timeout.log"
+            with log_path.open("w") as log:
+                process = subprocess.Popen(blocked, stdout=log, stderr=subprocess.STDOUT)
+                try:
+                    deadline = time.monotonic() + 7
+                    while time.monotonic() < deadline and (len(references) < 20 or not statuses):
+                        pump(.1, process, True)
+                    assert len(references) >= 20 and statuses, log_path.read_text()
+                    status = statuses[-1]
+                    assert "timed out" in status["planner_error"], status
+                    assert status["mode"] == "retarget" and not status["holding"], status
+                    assert not {"planner", "retarget+planner"}.intersection(status["supported_modes"])
+                finally:
+                    stop(process)
             # A physically valid hip angle must not be rejected by IK's search bounds.
             references.clear();statuses.clear();rows=[]
             for i in range(400):

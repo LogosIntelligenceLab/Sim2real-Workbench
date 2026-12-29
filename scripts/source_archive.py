@@ -148,6 +148,7 @@ def inspect(archive):
         'configs/robots/g1/retarget/smr.json', 'src/motion/smr/tools/prepare_stream.py',
         'src/motion/smr/tools/g1.json', 'src/motion/smr/src/arm_projection.cpp',
         'src/motion/smr/src/contract.hpp.in', 'src/motion/smr/test/contract_test.cpp',
+        'src/motion/planner/tools/build_engine.py',
         'src/motion/planner/examples/g1/replay.yaml', 'src/motion/reference/test/fixtures/g1/reference.yaml',
         'src/workbench/examples/g1/presets.json',
     })

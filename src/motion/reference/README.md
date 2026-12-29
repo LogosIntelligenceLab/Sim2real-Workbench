@@ -4,14 +4,15 @@
 一个 C++ 主进程负责 50 Hz 发布、最终输出历史、模式接管、过渡、暂停与 Viewer。
 稳定 Retarget 模式仅在新人体结果到达时更新预览，避免把同一姿态重复渲染到 50 Hz。
 预览 FPS 和新鲜度使用人体求解结果的频率与时间，ROS 参考仍保持 50 Hz。
-IK/UMR 和原生 ONNX/Replay 在进程内的工作线程计算。可选 Python worker 负责自定义
+Retarget 和 Planner 后端在进程内的工作线程计算。可选 Python worker 负责自定义
 模型适配，通过本机 ZMQ 返回候选轨迹，不直接发布机器人参考。
 
 ## 按依赖选择运行方式
 
 按需安装独立的[人体输入](../human_input/README.md)、[Retarget](../retarget/README.md)
 或 [Planner](../planner/README.md)。需要统一发布，使用 `./install.sh reference` 构建这三个包和本包。
-基础组合支持 GMR 和机器人轨迹回放。MotionPlanner 需要 `--with-onnx`，UMR 需要 `--with-umr`。
+`reference` 组合支持 GMR 和机器人轨迹回放。加 `--with-onnx` 可构建 [SMR](../retarget/README.md#smr) 和已准备好权重的 MotionPlanner，使用 UMR 时加 `--with-umr`。
+省略安装组合名时使用 `default`，已包含 Reference 和 SMR 插件。
 独立 VLA 插件只依赖公共接口。`simulation` 与 `full` 还启用 Python worker 和内置 G1 远端协议。
 直接用 colcon 构建精简版时，将环境变量 `SIM2REAL_WITH_VLA` 和 `SIM2REAL_WITH_PYTHON_BACKEND` 设为 0，
 并传入同名 CMake 开关 `OFF`。硬件开关与依赖见[开发约定](../../../docs/development.md#按需安装)。
@@ -141,7 +142,14 @@ scripts/reference.sh --target simulator --body-only --no-voice-prompts --output-
 ## 模式与历史
 
 默认先启动 Retarget。`--initial-mode planner` 可直接启动 Planner。
-Retarget 模式下按需加载 Planner 权重，`--preload-planner` 在开始发布前完成加载。
+支持模式切换的实时会话会在启动时尝试加载所选 Planner，完成初始化后才发布就绪状态。
+`reference.yaml` 中的 `planner_startup_timeout_s` 限定后端加载、重置和首帧计算的总等待时间，默认 5 秒，可设为大于 0 且不超过 300 的秒数。
+可选模型缺失、加载失败或超时时，Retarget 仍可运行，`planner_error` 记录原因。
+此时 `supported_modes` 不包含 Planner 和混合模式，手柄和工作台都不能切入这些模式。
+超时后不会接入迟到的结果。底层加载调用若仍在阻塞，相关线程和资源会保留到调用返回或进程退出。
+修复配置后重启 Reference。运行期间切换复用已加载的模型。
+以 Planner 或混合模式启动、指定 `--preload-planner` 或设置 `preload_planner: true`
+时，Planner 是必需依赖，加载失败或超时会使启动和 `--check` 失败。普通 Retarget 的 `--check` 只检查必需依赖。
 切换先等待候选后端准备好。输入不足、推理失败或暂停时保持最后有效参考。
 保持期间继续发布，保留流身份、递增序号和单调样本时间。WBC 和录制会继续运行。
 切回人体时保留人体校准，将人体目标的水平位置和朝向对齐到最后发布参考。

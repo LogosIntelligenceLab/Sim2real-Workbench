@@ -131,6 +131,9 @@ class Backend:
             pump(3)
             assert len(references)>40,(len(references),(base/'node.log').read_text())
             assert statuses[-1]['mode']=='retarget',statuses[-1]
+            assert 'planner' in statuses[0]['supported_modes'] and not statuses[0]['planner_error']
+            # Removing the fixture after startup proves that switching reuses the resident model.
+            (base/'test.motion').unlink()
             # Removed chord, missing/late/released modifiers and multi-button input are inert.
             pump(.12,('left_axis_click','right_axis_click'));pump(.15)
             pump(.12,('y',));pump(.15)

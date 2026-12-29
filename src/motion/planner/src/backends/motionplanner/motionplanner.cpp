@@ -4,12 +4,43 @@
 #ifdef MOTIONPLANNER_CACHE
 #include "common/hash.hpp"
 #include "planner_trt.hpp"
+#include <NvInferRuntime.h>
+#include <cuda_runtime_api.h>
+#include <nlohmann/json.hpp>
+#include <fstream>
+#include <iostream>
 #endif
 #include <robot_description/body.hpp>
 #include <random>
 
 namespace planner {
 using namespace motion38;
+
+#ifdef MOTIONPLANNER_CACHE
+namespace {
+bool local_cache(const std::string& artifact) {
+  std::ifstream file(MOTIONPLANNER_METADATA);
+  const auto record = nlohmann::json::parse(file, nullptr, false);
+  if (!record.is_object() || record.value("model", "") != MOTIONPLANNER_ONNX_SHA ||
+      record.value("engine", "") != MOTIONPLANNER_ENGINE_SHA ||
+      record.value("tensorrt", 0) != getInferLibVersion() ||
+      robot::common::sha256(artifact) != MOTIONPLANNER_ONNX_SHA ||
+      robot::common::sha256(MOTIONPLANNER_CACHE) != MOTIONPLANNER_ENGINE_SHA)
+    return false;
+  int device = 0;
+  cudaDeviceProp gpu{};
+  if (cudaGetDevice(&device) != cudaSuccess || cudaGetDeviceProperties(&gpu, device) != cudaSuccess)
+    return false;
+  constexpr char hex[] = "0123456789abcdef";
+  std::string uuid;
+  for (unsigned char byte : gpu.uuid.bytes) {
+    uuid += hex[byte >> 4];
+    uuid += hex[byte & 15];
+  }
+  return uuid == record.value("device", "");
+}
+}  // namespace
+#endif
 
 // The ONNX graph owns its sampling schedule and normalization.
 class MotionPlanner final : public Planner {
@@ -22,13 +53,17 @@ class MotionPlanner final : public Planner {
     const Bindings inputs{{"history",570},{"goal",3},{"command",3},{"noise",1140}};
     const Bindings outputs{{"next_history",570},{"next_goal",3}};
 #ifdef MOTIONPLANNER_CACHE
-    if (std::filesystem::is_regular_file(MOTIONPLANNER_CACHE) &&
-        robot::common::sha256(profile.artifact) == MOTIONPLANNER_ONNX_SHA &&
-        robot::common::sha256(MOTIONPLANNER_CACHE) == MOTIONPLANNER_ENGINE_SHA) {
-      auto bindings = inputs;
-      bindings.insert(bindings.end(),outputs.begin(),outputs.end());
-      engine_ = std::make_unique<PlannerTrt>(MOTIONPLANNER_CACHE,bindings);
-    } else
+    try {
+      if (local_cache(profile.artifact)) {
+        auto bindings = inputs;
+        bindings.insert(bindings.end(), outputs.begin(), outputs.end());
+        engine_ = std::make_unique<PlannerTrt>(MOTIONPLANNER_CACHE, bindings);
+        std::clog << "MotionPlanner loaded local TensorRT cache\n";
+      }
+    } catch (const std::exception& e) {
+      std::clog << "MotionPlanner cache unavailable: " << e.what() << '\n';
+    }
+    if (!engine_)
 #endif
     {
       model_ = std::make_unique<robot::common::OnnxModel>(profile.artifact,inputs,outputs,4);

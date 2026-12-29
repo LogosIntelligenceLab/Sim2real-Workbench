@@ -95,6 +95,11 @@ test('before startup the selector only saves mode; live Planner still uses confi
  state.modules.retarget.active=true;state.planner_configs=['custom.yaml'];state.planner_config='custom.yaml';
  state.reference_status={mode:'vla',requested_mode:'vla',handover_supported:true,handover_ready:true};
  await expect(page.locator('[aria-label=模式切换状态]')).toHaveCount(1);
+ // A configured model alone cannot authorize a switch during startup.
+ const planner=selector.locator('option[value="planner"]');
+ await expect(planner).toHaveJSProperty('disabled',true);
+ state.reference_status.supported_modes=['retarget','vla','planner'];
+ await expect(planner).toHaveJSProperty('disabled',false);
  await selector.selectOption('planner');
  await expect.poll(()=>requests.length).toBe(3);
  expect(requests[2]).toMatchObject({path:'/api/reference/config',body:{source:'planner'}});
