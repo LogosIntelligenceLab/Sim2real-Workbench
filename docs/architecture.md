@@ -11,8 +11,8 @@
 Workbench → 管理模块进程、Viewer、采集与导出
 ```
 
-身体参考由可选 Retarget 后端（GMR/IK、UMR）生成，算法与资产契约见 [Retarget 说明](../src/motion/retarget/README.md)。
-两者有不同的消息和时序契约，不能互相冒充。WBC 通过 RobotIO 读写关节，Unitree 适配器将原生 SDK 隔离到独立子进程。
+人体输入经 Retarget 后端（GMR/IK、UMR 或 SMR）生成机器人参考。各后端的输入、标定和资产契约见 [Retarget 说明](../src/motion/retarget/README.md)。
+WBC 通过 RobotIO 读写关节，Unitree 适配器将原生 SDK 隔离到独立子进程。
 仿真使用 C++ MuJoCo 和 ZMQ I/O，状态与动作使用 `/sim` 下的话题。
 
 ## 模块接口与独立安装
@@ -20,7 +20,8 @@ Workbench → 管理模块进程、Viewer、采集与导出
 - `robot_interfaces` 固定消息契约，`robot_description` 提供机型布局和模型。工作台与 Reference 通过 [robot_description::vla_layout](../src/core/description/include/robot_description/vla_layout.hpp) 共享推理字段、关节顺序与装配校验。网络协议、动作解码和播放仍归 Reference。
 - `robot_human_input` 将[标准人体输入](../src/motion/human_input/README.md)、PICO 和离线文件转换为统一的 [HumanSample](../src/motion/human_input/include/human_input/sample.hpp)，负责坐标、关节转换和输入缓冲。
 - `robot_hand_mapping` 为 Retarget 提供进程内手指映射，按装配选择插件。共用的 MuJoCo 模型加载和 DAQP 位于 `robot_ik_common`。
-- `robot_retarget` 负责 GMR 和 UMR 后端及标定。`retarget_node` 可单独运行。
+- `robot_retarget` 提供重定向管线、后端注册接口、GMR 和 UMR。`retarget_node` 可单独运行。
+- [`robot_smr`](../src/motion/smr/) 通过 Retarget 接口注册 SMR，负责流式推理和模型校验。转换器和插件共用[模型契约](../src/motion/smr/tools/g1.json)。Reference 和 Retarget 宿主均不依赖此包。
 - `robot_planner` 返回候选轨迹。[回放预设](../src/motion/planner/examples/g1/replay.yaml)与 [MotionPlanner](../src/motion/planner/README.md#motionplanner) 共享 Planner 接口。
 - `robot_reference` 组合上述模块，选择、对齐动作，管理历史、会话并发布 `/robot/reference`。
   同一实例只允许一个最终参考发布者。`reference_node` 已集成 Retarget，运行时不要在同一域另启 `retarget_node`。独立规划模式无需加载人体资产。混合模式需要 G1 关节参考、支持 Hybrid 的人体输入和显式允许对应目标的 Planner。
@@ -46,12 +47,28 @@ Workbench → 管理模块进程、Viewer、采集与导出
 | [common](../src/hardware/common/) | 驱动注册、发现、接口版本检查、[温度采样与告警](../src/core/description/README.md#温度接口) | 供 RobotIO、相机、手部桥接和温度服务复用，无厂商 SDK 依赖 |
 | [voice](../src/hardware/voice/README.md) | 本机语音事件、优先级、翻译和驱动管理 | 可独立安装，驱动在各自的提供方模块 |
 | [temperature](../src/hardware/temperature/README.md) | 多源温度、过期判定、告警与快照 | 每个驱动独立进程。手部复用遥测，语音由统一服务播报 |
-| [unitree](../src/hardware/unitree/README.md) | SDK2、原生 DDS、运动服务与机型适配 | 按机型编译 G1。G1 可选语音，HG 温度插件按机型电机映射读取 |
+| [unitree](../src/hardware/unitree/README.md) | SDK2、原生 DDS、运动服务与机型适配 | 按机型编译 G1。按适配器声明启用语音，HG 温度插件按机型电机映射读取 |
 | [unitree_hg](../src/hardware/unitree_hg/SOURCE.md) | 保持上游 ROS 消息名称和字段 | 读取 `/lowstate` 等数据，录制、回读与模型输入也会用到。无需连接设备 |
 | [pico/xr_service](../src/hardware/pico/xr_service/README.md) | 从头显接收人体、头显和控制器数据 | PICO 输入，独立于 colcon 构建 |
 | [pico/video_sender](../src/hardware/pico/video_sender/README.md) | 向头显发送 ROS 相机画面 | PICO 视频回传。仅采集或网页预览可省略 |
-| [camera](../src/hardware/camera/README.md#接入其他相机) | 通用采集与预览，内置 UVC、SV1 驱动 | UVC 支持 MJPEG、YUYV 和毫米 Z16。预览也接受仿真和第三方 ROS 图像源 |
+| [camera](../src/hardware/camera/README.md#接入其他相机) | 通用采集与预览，内置 UVC、SV1、VideoHub 驱动 | UVC 支持 MJPEG、YUYV 和毫米 Z16。预览也接受仿真和第三方 ROS 图像源 |
 | [hand](../src/hardware/hand/README.md#接入其他灵巧手) | 手部命令与反馈桥接，关节布局和限位由设备驱动提供 | BrainCo Revo2 或第三方手部设备，只有 Revo2 插件依赖 Stark SDK |
+
+### 机型扩展边界
+
+内置机型、独立包和从旧工程迁入的适配遵循相同边界。用机型 ID 查注册项、校验兼容性。
+共享算法和运行流程根据已声明的能力与模型契约选择行为。另一台机器人采用相同协议、模型和资产布局时，
+应能通过新增描述、配置或注册项接入，无须修改共享算法。
+
+| 差异 | 谁声明和处理 | 共享层的责任 |
+| --- | --- | --- |
+| 身体关节、装配、驱动与资源 | 机型描述、装配包和模块配置 | 校验身份、顺序和能力，拒绝不匹配的组合 |
+| 电机槽位、独立执行器、额外传感器 | 设备适配器解码，使用方声明所需反馈及失效行为 | 保持身体布局和公开接口稳定。辅助观测随实例和采样关联，缺失或过期时执行保护 |
+| 模型坐标约定、航向算法、观测与动作布局 | 模型契约和策略适配器。观测或时序不同可注册独立后端 | 统一执行状态切换、保护和控制权管理。禁止用机型名推断数学约定 |
+| 重定向资产、默认清单和覆盖项 | 由机型或模块配置声明，所属模块提供解析和发现入口 | 独立节点、Reference、Workbench 对相同配置解析到同一资产。禁止回退到其他机型的权重 |
+
+固定形状的模型可以在注册时限定支持的机型。把机型判断换成关节数量、路径片段或后端名猜测，
+仍会把差异留在共享层。确需扩展公共接口时，先说明现有接口缺少的语义和兼容方案，再做[兼容性检查](development.md#机型扩展的兼容性检查)。
 
 ### 接入第三方机器人
 
@@ -135,7 +152,7 @@ PICO 视频优先使用 `pico-video.yaml` 的通道映射，并按客户端请�
 仿真 ZMQ 按本地关节数分配收发缓冲，拒绝异常长度。现有报文没有关节名，两个端点须加载相同的布局。
 策略张量顺序通过具名关节映射连接机器人顺序，
 相同数量不能证明兼容。边界检查机器人身份、资产、数量与顺序；禁止静默截断动作。
-G1 保留既有 I/O 协议；HG 辅助进程使用带机器人身份和布局数量的 IPC 第 3 版，按厂商协议保留 35 个电机槽，
+G1 保留既有 I/O 协议。HG 辅助进程校验 [IPC 版本](../src/hardware/unitree/transport/include/robot_unitree/transport/hg_ipc.hpp)、机器人身份和布局数量，按厂商协议保留 35 个电机槽，
 按选定型号映射电机，未配置的电机保持禁用。
 
 `configs/robots/<robot>/robot.yaml` 组合机器人、Reference、Retarget、WBC 与实例端口。
@@ -151,7 +168,7 @@ Workbench 从注册表读取已安装机型，一个机型对应零个或多个�
 
 [Reference](../src/motion/reference/README.md) 是工作台统一的参考生成入口，ROS 包名 `robot_reference`。
 `src/motion/reference/src/core` 负责最终输出历史、模式/时间轴与过渡；
-Retarget、Planner 算法分别在 `src/motion/retarget`、`src/motion/planner`。
+Retarget 和 Planner 后端由各自的模块或独立插件提供。
 它们在同一 C++ 主进程内按需计算。Retarget 管理自身输入和求解状态，Planner 独立维护规划历史。
 混合模式从 Retarget 的机器人参考读取腰臂关节和骨盆俯仰角。骨盆绕共轴双髋前倾，双髋俯仰反向补偿，
 保持 Planner 的双腿世界位姿，其余腿关节不变。发布时将偏移应用于当前 Planner 帧，人体参考短暂缺失时保持上身和髋部偏移。

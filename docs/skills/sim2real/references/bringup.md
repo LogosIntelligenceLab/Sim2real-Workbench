@@ -4,6 +4,7 @@
 
 从仓库根目录执行。先在回环网络跑独立示例，再换自己的机型包。按实际需要选择设备服务。仿真、工作台和单独的硬件服务都能独立安装。
 
+若部署时需要移植代码，先按[机型扩展边界](../../../architecture.md#机型扩展边界)把旧工程中的差异分到机型描述、驱动、模型契约或策略后端。跨机器交接时写明共享接口、原有机型对照用例和应被拒绝的输入。完成后由集成方按[兼容性检查](../../../development.md#机型扩展的兼容性检查)验收完整改动，再继续部署。
 
 ## 为新机器人建立配置
 
@@ -12,6 +13,12 @@
 3. 按[录制](recorder.md)在 `recorder.yaml` 中声明两种目标和采集方案。核对相机、手、必录话题和 QoS，再按[导出](export.md)编写 `export.yaml`。外部包可像 [Demo Bot](../../../../src/hardware/examples/demo_bot/configs/) 那样将整套配置安装到 `share/<包名>/configs/`。工作区存在同 ID 目录时优先使用该目录，不跨目录拼接。
 4. 参考[服务清单](services.md)声明设备。初始化默认使用[通用网卡模板](../../../../scripts/templates/robot.env.example)，需要专属环境项时提供 `scripts/templates/robots/<robot>.env.example`。执行 `bash scripts/init_local_configs.sh --robot "$robot"`，填写 `configs/local/$robot/` 中的参数。切换常驻服务前，在 `configs/local/runtime.env` 选择机型和 overlay。
 5. 核对下方检查工具的 `config_dir`、`config_files`、`service_files`，选择已实现的模块预检。在独立域测试录制、保存和转换，比较归档机型、资产、关节顺序和输出维度。
+
+### 新机型的相机与采集
+
+对每个视角先确认图像来源和传输方式。检查已有 ROS 发布者、厂商网络服务及 USB 设备。只有预览和回传模板时，继续追查图像生产者。需要自管采集时在机型的 `services/cameras.yaml.example` 提供实例和驱动 ID，网卡或设备标识从本机参数解析。按[相机接入](camera.md)实测。
+
+在干净配置和已有本机覆盖下，分别核对[有图像与无图像的采集、导出设置](../../../deployment.md#本机采集与导出)。验收时还要断开测试源或在隔离域模拟缺帧，确认必需视角缺失会阻止录制。工作台预检、采集器待机、实际收到图像和授权试录后读回文件要分项报告。
 
 ## 1. 先建立可运行的基线
 
@@ -75,7 +82,11 @@ python3 scripts/robot.py describe "$robot" --hand "$hand"
 
 ## 4. 分项验证与上线
 
-[检查工具](../scripts/inspect_setup.py)默认只查询机型和有效配置路径。根据机器上安装的设备重复传 `--service`，每项调用对应的只读检查。相机和手的实例名要与所选 YAML 顶层键一致。下面以一台装有头部相机、左手、温度和语音的设备为例。
+适配方交接机型声明、可复用的设备协议、没有验证的能力和构建开关。上线方对照 `service_coverage` 核对每项的选择与实际装配，说明未启用原因。对语音和温度，分别验证服务节点、机型提供方和驱动。安装后对同一组 `--service` 增加 `--check-units`，再按[部署指南](../../../deployment.md#8-独立验收)检查动态数据。
+
+核对 `reference_rates` 中的求解和发布频率。切换重定向后端时按[参考动作验收](reference.md)用同一段输入分别检查新旧配置。迁移时不要沿用缺少运行依据的降频设置。
+
+[检查工具](../scripts/inspect_setup.py)默认查询机型、配置路径、参考频率和已注册服务。根据机器上安装的设备重复传 `--service`，每项调用对应的只读检查。相机和手的实例名要与所选 YAML 顶层键一致。下面以一台装有头部相机、左手、温度和语音的设备为例。
 
 ```bash
 .venv/bin/python "$inspect" --robot "$robot" --hand "$hand" \
@@ -83,7 +94,7 @@ python3 scripts/robot.py describe "$robot" --hand "$hand"
 .venv/bin/python "$inspect" --robot "$robot" --hand "$hand" --preflight simulator
 ```
 
-工具还支持 `--service video` 和 `--preflight robot`。每次工作台预检使用独立临时状态目录，不改网页已保存的选择。任一请求的检查失败返回非零，查看 `errors`。未请求的服务仅列路径。实体设备的通信、数据频率和运动效果需单独验收。
+用 `--service xr` 检查接收器，`--service video` 检查视频发送端，`--preflight robot` 将工作台纳入真机检查。每次工作台预检使用独立临时状态目录，不改网页已保存的选择。任一请求的检查失败返回非零，查看 `errors`。完整上线时传入 `--require-coverage`，对确认不适用的组逐个指定 `--exclude-service 组名` 并记录原因。未选且未排除的组列入 `unselected_services`。按实例启动的服务必须覆盖本机主配置的全部 ID。按[部署指南](../../../deployment.md#6-离线预检)复用通过检查的 `deployment` 清单。实体设备的通信、数据频率和运动效果需单独验收。
 
 1. 先完成各能力的正常和错误配置测试。确认在用任务、硬件归属和其他工作区的进程，按[服务流程](services.md)只安装实际需要的单元。
 2. 先启动只读监控与需要的传感器，检查数据源身份、频率、延迟和失联恢复。再按对应模块流程核对手桥、控制器和工作台。切换前留存原本机参数、启用状态与安装前缀。

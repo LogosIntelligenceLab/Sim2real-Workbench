@@ -28,6 +28,7 @@ ros2 run robot_recorder episode_recorder --config "$recorder" \
   --target simulator --input-source vr --body-only --print-profile
 ```
 
+- `--print-profile` 只展开配置。换机或更新模板后，在隔离的 ROS 域使用展开后的配置和新临时目录启动采集器，确认能进入 `idle` 后停止，无需录制。即使是 `required: false` 的话题，创建订阅时也要加载消息类型支持库。遇到 `typesupport` 错误，核对当前接口定义和目标机安装的消息包（如里程计所需的 `nav_msgs`），从新模板移除退役接口，保留历史任务原配置。
 - 先核对当前任务、真实保存路径和发布者。手部按[绑定检查](hand.md)逐侧验证。独立录制的参数见 `ros2 run robot_recorder episode_recorder --help`。续录前检查布局、类型、输入及手部兼容性。历史任务以 `collection.json` 的 `profile` 为准。
 - 授权采集时录制短片段并保存。以下[只读检查](../../../../src/data/recorder/python/robot_recorder/verify_episode.py)使用实际采集根目录的绝对路径和 `episode_000001` 形式的目录名。
 

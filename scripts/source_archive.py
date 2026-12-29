@@ -8,6 +8,7 @@ import re
 import subprocess
 import tarfile
 import tempfile
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = 'Sim2Real'
@@ -61,6 +62,10 @@ def check_content(path, raw):
             raise ValueError(f'Invalid binary STL: {path}')
     elif b'\0' in raw or raw.startswith((b'\x7fELF', b'!<arch>\n', b'\x89PNG', b'\xff\xd8\xff', b'GIF8')):
         raise ValueError(f'Unlisted binary: {path}')
+    if path.name == 'package.xml':
+        licenses = [(item.text or '').strip() for item in ElementTree.fromstring(raw).findall('license')]
+        if not licenses or any(value in ('', 'LicenseRef-Pending') for value in licenses):
+            raise ValueError(f'Missing or pending ROS package license: {path}')
     if PRIVATE_KEY.search(raw):
         raise ValueError(f'Private key marker in {path}')
     if raw.startswith(b'version https://git-lfs.github.com/spec/v1'):
@@ -90,7 +95,8 @@ def inspect(archive):
             files[name] = {'sha256': check_content(path, raw), 'size': len(raw)}
             if path.match('configs/robots/*/services/drivers.json'):
                 drivers.update('src/hardware/' + entry for entry in json.loads(raw))
-    required = {'README.md', 'THIRD_PARTY.md', 'install.sh', 'uv.lock', '.env.example',
+    required = {'README.md', 'LICENSE', 'THIRD_PARTY.md', 'src/workbench/UPSTREAM_LICENSE',
+                'install.sh', 'uv.lock', '.env.example',
                 'scripts/init_local_configs.sh', 'scripts/services/config.sh', 'scripts/robot.py', 'scripts/ros_dds_env.sh',
                 'scripts/templates/runtime.env.example', 'src/hardware/camera/drivers/uvc/s858-uvc.conf',
                 'src/hardware/unitree/prepare_control.sh', 'src/hardware/examples/demo_bot/robot.json', 'src/core/description/README.md',

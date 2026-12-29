@@ -28,6 +28,7 @@ MOTION = CORE | MAPPING | {"robot_retarget", "robot_planner", "robot_reference"}
 PREVIEW = CORE | {"robot_simulator", "robot_hardware", "robot_camera", "robot_workbench"}
 SIMULATION = PREVIEW | MOTION | {"robot_wbc", "robot_recorder", "robot_dataset_tools", "unitree_hg"}
 PACKAGES = {
+    "default": PREVIEW | MOTION,
     "minimal": CORE,
     "human-input": HUMAN_INPUT,
     "planner": {"robot_common", "robot_description", "robot_planner"},
@@ -66,19 +67,39 @@ def check_unitree_install():
     assert {p.name for p in directory.glob("*_io_sidecar")} == expected, expected
     for name in expected | {"unitree_release_motion"}:
         assert os.access(directory / name, os.X_OK), name
-    services = {"unitree_voice": ("VOICE", {"g1"})}
+    # Check actual registry declarations against the installed SDK programs.
+    profiles = [json.loads(subprocess.check_output(
+        [binary("robot_description", "robot_profile"), "describe", model], text=True)) for model in models]
+    expects_voice = any(profile.get("voice_provider") == "robot_unitree/unitree_voice" for profile in profiles)
+    marker = directory.parents[1] / "share/ament_index/resource_index/robot_camera_helpers/unitree_videohub"
+    helper = directory.parents[1] / marker.read_text().strip()
+    assert helper.is_file() and os.access(helper, os.X_OK), helper
     enabled = options["SIM2REAL_UNITREE_TEMPERATURE"].upper() in {"ON", "YES", "TRUE", "1"}
     assert (directory.parent / "librobot_temperature_driver_unitree_hg.so").is_file() == enabled
     assert not (directory / "temperature_node").exists()
-    for name, (option, supported) in services.items():
-        enabled = options["SIM2REAL_UNITREE_" + option].upper() in {"ON", "YES", "TRUE", "1"}
-        assert os.access(directory / name, os.X_OK) == (enabled and bool(supported & models)), name
+    enabled = options["SIM2REAL_UNITREE_VOICE"].upper() in {"ON", "YES", "TRUE", "1"}
+    assert os.access(directory / "unitree_voice", os.X_OK) == (enabled and expects_voice)
 
 
 def check_dependencies(profile, *, onnx, umr):
     expected = PACKAGES[profile]
+    if onnx and "robot_retarget" in expected:
+        expected = expected | {"robot_smr"}
     installed = {p.name for p in Path("install").iterdir() if p.is_dir() and not p.name.startswith(".")}
     assert expected == installed, (profile, "missing", expected-installed, "unexpected", installed-expected)
+    if "robot_smr" in installed:
+        index = Path("install/robot_smr/share/ament_index/resource_index")
+        assert (index / "robot_retarget_height_modes/smr").read_text().strip() == "none"
+        assert (index / "robot_retarget_backends/smr").is_file()
+        assert Path("install/robot_smr/lib/librobot_retarget_backend_smr.so").is_file()
+        if cmake_options("robot_smr")["BUILD_TESTING"] == "ON":
+            ctest("build/robot_smr")
+        if "robot_reference" in installed:
+            info = json.loads(subprocess.check_output([binary("robot_reference", "reference_node"), "--describe"]))
+            assert "smr" in info["retarget"], info
+    if "robot_reference" in installed and cmake_options("robot_reference")["BUILD_TESTING"] == "ON":
+        run("ctest", "--output-on-failure", "--no-tests=error", "-R",
+            "^reference_(planner_worker|source_validation)$", cwd="build/robot_reference")
     if "robot_unitree" in installed:
         check_unitree_install()
     if "robot_interfaces" in installed:
@@ -132,14 +153,14 @@ def main():
     args = parser.parse_args()
     profile = args.profile
     packages = PACKAGES[profile]
-    if args.with_onnx and not packages.intersection({"robot_planner", "robot_wbc"}):
-        parser.error("--with-onnx requires a planner or control package")
+    if args.with_onnx and not packages.intersection({"robot_retarget", "robot_planner", "robot_wbc"}):
+        parser.error("--with-onnx requires a motion or control package")
     if args.with_umr and "robot_retarget" not in packages:
         parser.error("--with-umr requires a retarget package")
     os.chdir(Path(__file__).resolve().parents[2])
     os.environ.pop("CYCLONEDDS_URI", None)
     os.environ.update(ROS_LOCALHOST_ONLY="1", ROS_DOMAIN_ID="214", SIM2REAL_ROBOT_INTERFACE="lo")
-    check_dependencies(profile, onnx=args.with_onnx or "robot_wbc" in packages,
+    check_dependencies(profile, onnx=args.with_onnx or profile == "default" or "robot_wbc" in packages,
                        umr=args.with_umr or profile == "full")
     if "robot_temperature" in packages:
         run(binary("robot_temperature", "temperature_node"), "--list-drivers")
@@ -199,7 +220,7 @@ def main():
     elif profile == "recording":
         ctest("build/robot_recorder")
         # recorder_platform exercises optional TTS with no vendor SDK.
-    elif profile in ("preview", "platform"):
+    elif profile in ("default", "preview", "platform"):
         if profile == "platform":
             result = json.loads(subprocess.check_output([binary("robot_wbc", "wbc_node"), "--describe"]))
             assert not result["unitree_models"]

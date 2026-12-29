@@ -4,7 +4,7 @@
   <version>0.1.0</version>
   <description>Standalone two-joint robot with virtual devices for offline integration tests.</description>
   <maintainer email="maintainer@example.com">Robot Team</maintainer>
-  <license>LicenseRef-Pending</license>
+  <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>robot_description</depend>
   <depend>robot_wbc</depend>

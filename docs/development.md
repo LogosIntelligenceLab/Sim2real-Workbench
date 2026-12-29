@@ -208,15 +208,18 @@ cmake --install "$dds/build"
 | `recording` | MCAP 录制与回读，保留 `unitree_hg` 消息定义 | `recording` |
 | `platform` | [外部机型](../src/core/description/README.md)、仿真、工作台、Reference、WBC、相机、手部、温度、语音和通用录制 | `viewer`、`inference` 和 `recording` |
 | `dataset` | 离线审计、LeRobot 转换和可视化 | `export` 和 `replay` extra |
-| `preview`（默认） | 无权重 MuJoCo、相机预览、Workbench | `viewer` |
+| `default`（省略组合名） | `preview`、Reference 和 SMR 插件，模型需[另行下载](checkpoints.zh-CN.md) | `viewer`、`inference` |
+| `preview` | 无权重 MuJoCo、相机预览、Workbench | `viewer` |
 | `simulation` | 预览、原生 Reference、远端 VLA、Python 适配、WBC、录制与导出 | `viewer`、`inference`、`export` 和 `replay` extra |
 | `full` | 仿真、Unitree、视频发送、UMR 与手部节点 | 同 `simulation` |
 
 `export` 包含 `recording`，`dataset --tests` 额外安装测试模型几何所需的 MuJoCo。
 `wbc --tests` 额外安装 `wbc-test` 组的 PyZMQ，用于本机收发测试。普通 WBC 安装只需系统的 libzmq，不引入 Python 仿真环境。
-`preview`、`platform`、`simulation` 和 `full` 需要 Node.js 与 npm。
-`retarget` 无需 ONNX。`planner` 和 `reference` 可加 `--with-onnx` 加载已准备好权重的 MotionPlanner。
-`platform`、`simulation` 和 `full` 默认启用 ONNX。
+`./install.sh` 等同于 `./install.sh default`。只需无权重预览时运行 `./install.sh preview`，该组合不含 Reference、SMR 或 ONNX Runtime。
+`default`、`preview`、`platform`、`simulation` 和 `full` 需要 Node.js 与 npm。
+`default`、`platform`、`simulation` 和 `full` 默认启用 ONNX 并构建 [SMR 插件](../src/motion/retarget/README.md#smr)。
+`retarget` 和 `reference` 加 `--with-onnx` 也会构建 SMR。`planner` 和 `reference` 加 `--with-onnx` 后可构建已准备好权重的 MotionPlanner。
+`wbc` 默认启用 ONNX，不引入 Retarget 或 SMR。
 `retarget`、`reference` 和 `simulation` 可以加 `--with-umr`，`full` 默认启用 UMR。
 首次启用 UMR 时会构建 Clarabel。如果本机已有相同架构的离线构建，安装过程复用它。
 
@@ -299,6 +302,15 @@ source .env
 根据实际改动选择检查：数学和张量变更用源实现对照，生命周期变更覆盖进入、
 重入和缺输入，录制或导出变更检查保存后回读。文档或简单配置整理不要求重跑整套机器人流程。
 新增测试应验证外部行为或真实故障，不以复述实现或匹配文档措辞作为测试。
+
+## 机型扩展的兼容性检查
+
+新增或迁移机型时，先按[机型扩展边界](architecture.md#机型扩展边界)确定每项差异由谁声明、谁消费。
+改动前保留一个原有机型的可运行用例。交付前对照基线检查完整改动，包含新增文件和其他工作区交付的部分。
+
+1. **检查接口。** 对照基线检查公开结构体、虚函数和跨进程报文。即使只在结构体末尾追加可选字段，也可能改变按值返回的 C++ 对象布局。保持原 ABI 时，用原头文件构建的插件验证新宿主。确需破坏兼容时，同步更新受影响的版本、注册与加载入口，验证旧版本在使用前被拒绝。内部 IPC 和外部插件 ABI 分别检查。
+2. **做对照测试。** 用目标机型验证新增能力，用原有机型验证旧配置与默认行为。涉及通用发现或选择规则时，用独立示例或最小测试机型证明无须再加机型分支。按改动覆盖错误关节顺序、错配资产、缺失反馈或未知契约的拒绝路径。
+3. **核对运行入口。** 比较安装后的模块发现、命令行检查和 Workbench 预检所选机型、策略及资源。涉及运行时切换或保护时，再用隔离仿真或内存驱动验证进入、断流与恢复。按实际覆盖范围分别记录结果，列明未验证的硬件行为。
 
 ## 完成改动
 

@@ -38,5 +38,6 @@ SIM2REAL_ROBOT_INTERFACE=lo ./scripts/simulator_wbc.sh --body-only --config conf
 ## 动作参考
 
 - **Retarget** 默认使用 GMR，无需神经网络权重。[UMR](../src/motion/retarget/README.md#umr) 需另行取得授权的 SMPL-H 模型。
+- **SMR** 用于 G1 的 50 Hz 重定向。从 [SMR-G1-v1.0](https://huggingface.co/SuLvXiangXin/SMR-G1-v1.0) 下载 `window.onnx` 和 `SHA256SUMS`，按[校验、转换和预检步骤](../src/motion/retarget/README.md#smr)生成 `checkpoints/smr/g1/`，再选择 `smr.json`。跟踪策略单独配置。
 - **Planner 和 Hybrid** 默认使用 [MotionPlanner](../src/motion/planner/README.md#motionplanner)，构建插件前把 [MotionPlanner-G1-v1.0](https://huggingface.co/SuLvXiangXin/MotionPlanner-G1-v1.0) 的 `planner.onnx` 放到 `planner/motionplanner/planner.onnx`。
 - **Inference** 连接[远程策略服务](../src/motion/reference/examples/inference_server/README.md)，推理模型由服务端加载。本机控制器仍需配套权重。

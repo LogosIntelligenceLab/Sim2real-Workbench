@@ -21,6 +21,8 @@ def run_node(node, env, *args, success=True):
 
 def check_plugin(node, install, root, work):
     env = os.environ.copy()
+    # The synthetic body must be independent of the host hardware selection.
+    env.pop("SIM2REAL_ROBOT", None)
     env["AMENT_PREFIX_PATH"] = f"{install}:{env.get('AMENT_PREFIX_PATH', '')}"
     # A plugin using a reserved ID must not replace even a disabled built-in.
     reserved = install / "share/ament_index/resource_index/robot_wbc_policy/sonic"

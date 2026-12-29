@@ -8,6 +8,7 @@
 
 | 现场条件 | 处理 |
 | --- | --- |
+| Unitree VideoHub 网络前摄 | 按[网络前摄](../../../../src/hardware/camera/README.md#unitree-videohub-网络前摄)使用 `unitree_videohub`，指定机器人有线网卡。该接口无需本地视频设备节点 |
 | 已有 ROS 2 图像源 | 按[外部驱动约定](../../../../src/hardware/camera/README.md#对接外部-ros-驱动)直接订阅完整 JPEG 的 `CompressedImage`。仅有原始 `Image` 时为预览增加 JPEG 桥接，保留时间戳和坐标系。跳过采集实例配置 |
 | 普通 USB 设备 | 在空闲设备上用 `v4l2-ctl --device "$device" --list-formats-ext` 选实际支持的 [MJPG、YUYV 或毫米 Z16 模式](../../../../src/hardware/camera/README.md#普通-usb-相机)。`uvc` 要求 V4L2 单平面流式采集与 MMAP |
 | 已有专用插件 | 使用对应驱动及其参数。需要 SV1 初始化时核实 [SDK 和助手](../../../../src/hardware/camera/README.md#仅-sv1-需要相机-sdk) |
@@ -32,7 +33,7 @@ bench_rgb:
 
 ## 新增驱动
 
-按[插件步骤](../../../../src/hardware/camera/README.md#编写独立驱动)从 [pattern 示例](../../../../src/hardware/camera/examples/pattern/)建立独立包，SDK 只链接到插件。
+按[插件步骤](../../../../src/hardware/camera/README.md#编写独立驱动)从 [pattern 示例](../../../../src/hardware/camera/examples/pattern/)建立独立包。涉及独立 DDS 运行时的 SDK 放在厂商子进程中，其他 SDK 限定在驱动内部。
 
 1. 实现 [CameraSource](../../../../src/hardware/camera/include/camera/driver.hpp)。`validate` 不开设备，`open` 返回身份和各流描述。`read` 限时返回带流名的帧，支持停止和断开，ROS 发布交给公共节点。
 2. 彩色提供完整 JPEG 或 RGB8/BGR8，深度按[编码约定](../../../../src/hardware/camera/README.md#接入其他相机)保留精度。同步流共用 Unix 纳秒时间戳，核对各流尺寸、坐标系和标定。
@@ -41,5 +42,5 @@ bench_rgb:
 ## 分层验收
 
 1. `scripts/services/camera.sh "$id" --check` 校验实例和驱动。仅执行 `--driver ID --check-driver` 只验证插件加载。实际协商分辨率和帧率要等开流后确认。
-2. 部署时只处理对应的 `sim2real-camera@<ID>.service`。用 `ros2 topic info -v "$topic"` 核对发布者、类型和 QoS。用 `.venv/bin/python src/hardware/camera/test/check_camera_stream.py --topic "$topic"` 检查 JPEG 到帧，再核对画面、朝向和帧率。深度流另查单位、无效值和时间对齐。
+2. 部署时只处理对应的 `sim2real-camera@<ID>.service`。用 `ros2 topic info -v "$topic"` 核对发布者、类型和 QoS。用 `.venv/bin/python src/hardware/camera/test/check_camera_stream.py --topic "$topic"` 检查 JPEG 到帧。录制需要元数据时加 `--metadata-topic "/camera/$id/frame_metadata" --frames 30`，再核对画面、朝向和帧率。深度流另查单位、无效值和时间对齐。
 3. 按需求分别验证[预览](camera-viewer.md)、[回传](video.md)和[推理](inference.md)。录制前检查必需的帧元数据。新增视角按[录制和导出示例](../../../../src/hardware/camera/README.md#增加第四路录制视角)配置，短片段确认 MCAP 有实际帧且导出图像与时间正确。

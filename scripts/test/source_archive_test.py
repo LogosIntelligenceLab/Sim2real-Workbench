@@ -16,6 +16,13 @@ class SourceArchiveTest(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 archive.check_path(PurePosixPath(name))
 
+    def test_package_license(self):
+        path = PurePosixPath('src/example/package.xml')
+        archive.check_content(path, b'<package><license>Apache-2.0</license><license>MIT</license></package>')
+        for tag in ('', '<license/>', '<license>LicenseRef-Pending</license>'):
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
+                archive.check_content(path, f'<package>{tag}</package>'.encode())
+
     def test_examples(self):
         for name in ('.env.example', 'scripts/templates/runtime.env.example', 'docs/deployment.md'):
             archive.check_path(PurePosixPath(name))

@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [minimal, human-input, planner, retarget, reference, wbc, recording, dataset, camera, hand, voice, temperature, preview, platform, simulation]
+        profile: [default, minimal, human-input, planner, retarget, reference, wbc, recording, dataset, camera, hand, voice, temperature, preview, platform, simulation]
     timeout-minutes: 45
     env:
       PROFILE: ${{ matrix.profile }}
@@ -35,7 +35,7 @@ jobs:
           if [[ "$PROFILE" =~ ^(recording|dataset|platform|simulation)$ ]]; then
             packages+=(ros-humble-rosbag2 ros-humble-rosbag2-storage-mcap ros-humble-sensor-msgs)
           fi
-          if [[ "$PROFILE" =~ ^(preview|platform|simulation|retarget|reference|dataset)$ ]]; then
+          if [[ "$PROFILE" =~ ^(default|preview|platform|simulation|retarget|reference|dataset)$ ]]; then
             packages+=(pkg-config libzmq3-dev libopencv-dev libegl-dev libgl-dev
               libegl-mesa0 libgl1-mesa-dri libglfw3 ros-humble-sensor-msgs)
           fi
@@ -45,7 +45,7 @@ jobs:
           if [[ "$PROFILE" == simulation ]]; then
             packages+=(libboost-system-dev libmsgpack-dev)
           fi
-          if [[ "$PROFILE" =~ ^(human-input|planner|retarget|reference|simulation|platform|wbc)$ ]]; then
+          if [[ "$PROFILE" =~ ^(default|human-input|planner|retarget|reference|simulation|platform|wbc)$ ]]; then
             packages+=(libeigen3-dev)
           fi
           if [[ "$PROFILE" == wbc ]]; then packages+=(pkg-config libzmq3-dev); fi
@@ -56,7 +56,7 @@ jobs:
         with:
           enable-cache: false
       - uses: actions/setup-node@v4
-        if: matrix.profile == 'preview' || matrix.profile == 'platform' || matrix.profile == 'simulation'
+        if: matrix.profile == 'default' || matrix.profile == 'preview' || matrix.profile == 'platform' || matrix.profile == 'simulation'
         with:
           node-version: "22"
       - name: Build without device SDKs or models
@@ -66,7 +66,11 @@ jobs:
           case "$PROFILE" in
             minimal|human-input|planner|wbc|recording|dataset|camera|hand|voice|temperature) args+=(--tests) ;;
           esac
-          ./install.sh "$PROFILE" "${args[@]}"
+          if [[ "$PROFILE" == default ]]; then
+            ./install.sh --tests
+          else
+            ./install.sh "$PROFILE" "${args[@]}"
+          fi
       - name: Test the installed packages on loopback
         run: |
           source .env

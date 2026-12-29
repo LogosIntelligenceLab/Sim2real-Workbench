@@ -12,7 +12,7 @@ description: 在 Sim2Real ROS 2 工作区配置机器人、灵巧手、相机、
 | 任务 | 配置和验证 |
 | --- | --- |
 | 从零安装、换机、真机服务上线 | [真机部署指南](../../deployment.md) |
-| 新机型、配置清单与分项预检 | [接入与验收](references/bringup.md) · [只读检查工具](scripts/inspect_setup.py) |
+| 新机型、迁移适配、配置清单与分项预检 | [机型扩展边界](../../architecture.md#机型扩展边界) · [接入与验收](references/bringup.md) · [只读检查工具](scripts/inspect_setup.py) |
 | 机型、关节、装配、硬件接口 | [机器人](references/robot.md) · [灵巧手](references/hand.md) |
 | 多实例、网卡、域、端口、systemd | [运行与网络](references/runtime.md) · [常驻服务](references/services.md) · [温度](references/temperature.md) · [语音](references/voice.md) |
 | 采集图像、网页多视角、头显回传 | [相机](references/camera.md) · [相机预览](references/camera-viewer.md) · [PICO 视频](references/video.md) |

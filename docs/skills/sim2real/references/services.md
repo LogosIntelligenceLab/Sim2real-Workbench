@@ -13,7 +13,7 @@
 从[服务定义](../../../../scripts/services/systemd/)和 [Workbench](workbench.md) 的 `GET /api/status` 区分常驻进程、任务子进程和外部发布者。相机与手部用 `sim2real-camera@<ID>.service`、`sim2real-hand@<ID>.service`，其他单元按实际文件名。`module` 填安装脚本接受的模块名，`unit` 填完整单元名。
 
 ```bash
-systemctl --user show "$unit" -p FragmentPath -p UnitFileState -p ActiveState -p MainPID
+systemctl --user show "$unit" -p FragmentPath -p NeedDaemonReload -p UnitFileState -p ActiveState -p MainPID
 readlink -f "$HOME/.local/libexec/sim2real/$module"
 journalctl --user -u "$unit" -n 50 --no-pager
 scripts/services/install.sh --dry-run "$module"
@@ -25,6 +25,6 @@ scripts/services/install.sh --dry-run "$module"
 ## 修改与应用
 
 - 只改参数时进入所属模块检查。[相机](camera.md)、[手部](hand.md)按实例验证，[视频](video.md)、[XR](input.md)、[工作台](workbench.md)分别预检。[温度](temperature.md)和[语音](voice.md)按服务环境中的机型选提供方。
-- 新服务按[安装约定](../../../../scripts/services/README.md)增加 `scripts/services/<模块>.sh`、用户单元及[安装脚本](../../../../scripts/services/install.sh)的模块列表和单元映射。启动脚本按真实路径定位仓库，加载所需环境。实例用 `%i` 传入配置键。补充[安装测试](../../../../scripts/test/install_services_test.py)，覆盖重复安装和链接切换。
+- 新服务按[安装约定](../../../../scripts/services/README.md)增加 `scripts/services/<模块>.sh`、用户单元和 `checks/<模块>.conf` 只读检查声明。安装和预检从单元定义发现服务。启动脚本按真实路径定位仓库，加载所需环境。实例用 `%i` 传入配置键。补充[安装测试](../../../../scripts/test/install_services_test.py)，覆盖重复安装和链接切换。
 - 部署单元时执行 `scripts/services/install.sh "$module"` 更新链接并重载定义。已授权启动用 `systemctl --user start "$unit"`，确认需登录自动启动时再 `enable`。刷新在用实例前核对控制和采集依赖，`try-restart` 可避免启动原本停止的单元。
 - 部署后检查 `systemctl --user status "$unit"`、日志、数据新鲜度及下游消费。失败时还原本次修改的配置、安装链接和原运行状态。

@@ -7,7 +7,8 @@ usage() {
   cat <<'EOF'
 Usage: ./install.sh [PROFILE] [--tests] [--dry-run] [--with-onnx] [--with-umr]
   minimal           Shared interfaces, body description and core utilities
-  preview (default) MuJoCo, camera preview and Workbench
+  default           Preview, Reference and SMR (used when no profile is given)
+  preview           MuJoCo, camera preview and Workbench
   human-input       Standard human pose input, device adapters and buffering
   retarget          Standalone GMR and human input
   planner           Planner library, replay reader and offline planner_check
@@ -22,10 +23,10 @@ Usage: ./install.sh [PROFILE] [--tests] [--dry-run] [--with-onnx] [--with-umr]
   dataset           Offline audit, LeRobot conversion and visualization
   simulation        Preview, replay, native Reference and WBC, MCAP and export
   recording         Standalone MCAP recorder and readback checks
-  full              All ROS packages, hardware support and UMR
+  full              All ROS packages, hardware support and UMR and SMR
 
 --tests builds test targets without starting them. --dry-run prints planned commands.
---with-onnx enables MotionPlanner when the model is available.
+--with-onnx adds SMR to retarget/reference and enables MotionPlanner with its model.
 --with-umr adds UMR to retarget, reference or simulation without a hardware SDK.
 Set SIM2REAL_ROS_SETUP to a Humble setup.bash outside /opt/ros.
 unitree and full require UNITREE_SDK_ROOT (default out/deps/unitree_sdk2).
@@ -47,14 +48,14 @@ for arg in "$@"; do
     --with-umr) umr=ON ;;
     --dry-run) dry_run=true ;;
     -h|--help) usage; exit 0 ;;
-    minimal|preview|human-input|retarget|planner|reference|wbc|platform|camera|hand|voice|temperature|unitree|dataset|simulation|recording|full)
+    default|minimal|preview|human-input|retarget|planner|reference|wbc|platform|camera|hand|voice|temperature|unitree|dataset|simulation|recording|full)
       if [[ -n "$profile" ]]; then usage >&2; exit 2; fi
       profile="$arg" ;;
     *) usage >&2; exit 2 ;;
   esac
 done
-profile="${profile:-preview}"
-if [[ "$onnx" == ON && ! "$profile" =~ ^(planner|reference|simulation|full|wbc)$ ]]; then
+profile="${profile:-default}"
+if [[ "$onnx" == ON && ! "$profile" =~ ^(default|retarget|planner|reference|platform|simulation|full|wbc)$ ]]; then
   echo "--with-onnx does not apply to $profile" >&2
   exit 2
 fi
@@ -93,11 +94,14 @@ case "$profile" in
     viewer=ON
     workbench=ON
     onnx=ON ;;
-  preview|simulation|full)
+  default|preview|simulation|full)
     workbench=ON
     viewer=ON
     packages=(robot_camera robot_simulator robot_workbench)
-    if [[ "$profile" != preview ]]; then
+    if [[ "$profile" == default ]]; then
+      onnx=ON
+      packages+=(robot_reference)
+    elif [[ "$profile" != preview ]]; then
       onnx=ON
       adapters=ON
       dataset=ON
@@ -110,7 +114,13 @@ case "$profile" in
     fi ;;
 esac
 if [[ "$viewer" == ON ]]; then groups+=(viewer); fi
-if [[ "$onnx" == ON ]]; then groups+=(inference); fi
+if [[ "$onnx" == ON ]]; then
+  groups+=(inference)
+  # Compose plugins at install time. Neither host package depends on SMR.
+  if [[ " ${packages[*]} " =~ " robot_retarget " || " ${packages[*]} " =~ " robot_reference " ]]; then
+    packages+=(robot_smr)
+  fi
+fi
 if [[ "$dataset" == ON ]]; then groups+=(export); fi
 
 # colcon evaluates package.xml before CMake; keep both decisions in sync.

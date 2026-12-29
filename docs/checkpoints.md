@@ -38,5 +38,6 @@ SIM2REAL_ROBOT_INTERFACE=lo ./scripts/simulator_wbc.sh --body-only --config conf
 ## Motion sources
 
 - **Retarget** uses GMR without a learned model. [UMR](../src/motion/retarget/README.md#umr) needs a licensed SMPL-H model.
+- **SMR** retargets G1 motion at 50 Hz. Download `window.onnx` and `SHA256SUMS` from [SMR-G1-v1.0](https://huggingface.co/SuLvXiangXin/SMR-G1-v1.0). Follow the [checksum, conversion and preflight steps](../src/motion/retarget/README.md#smr) to create `checkpoints/smr/g1/`, then select `smr.json`. The tracking controller is configured separately.
 - **Planner and Hybrid** use [MotionPlanner](../src/motion/planner/README.md#motionplanner) by default. Copy `planner.onnx` from [MotionPlanner-G1-v1.0](https://huggingface.co/SuLvXiangXin/MotionPlanner-G1-v1.0) to `planner/motionplanner/planner.onnx` before building the plugin.
 - **Inference** connects to a [remote policy server](../src/motion/reference/examples/inference_server/README.md). The server hosts the inference model. The local controller still needs its own weights.

@@ -4,7 +4,7 @@
   <version>0.1.0</version>
   <description>Shared driver registration and discovery for hardware bridges.</description>
   <maintainer email="maintainer@example.com">Robot Team</maintainer>
-  <license>LicenseRef-Pending</license>
+  <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>ament_index_cpp</depend>
   <build_export_depend>nlohmann-json-dev</build_export_depend>

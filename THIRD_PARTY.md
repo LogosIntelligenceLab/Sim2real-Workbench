@@ -1,17 +1,15 @@
 # 许可与来源清单
 
-**自有代码的统一许可证待定。** 本文件记录仓库中可核实的来源、随附声明和待确认项。
-拆分的运动模块沿用原 Reference 的声明，数据工具沿用原 Recorder 的声明。
-公共驱动加载库和示例包中的 `LicenseRef-Pending` 仅表示待定。
+未单独声明许可的自有代码适用根目录的 [Apache-2.0](LICENSE)。新建自有 ROS 包在 `package.xml` 中使用同一标识。
+已有独立许可的包、上游代码和资源保留原声明与署名。模型权重、数据集和外部 SDK 的使用与分发条件需单独核对。
 [Demo Bot](src/hardware/examples/demo_bot/) 的 MJCF 和演示策略生成脚本随源码提供。
 示例使用单独 Python 环境中的 `onnx` 生成测试模型，源码包不包含生成的权重和该环境。
-发布前需要逐项确认授权范围，并由维护者决定自有代码的许可证。
 
 ## 已有声明与待核实项
 
 | 内容 | 仓库内证据 | 分发时需要核对 |
 | --- | --- | --- |
-| Workbench 的上游实现 | [Robot Policy Deploy MIT 声明](src/workbench/UPSTREAM_LICENSE) | 保留上游声明。自有修改及 ROS 包内 Apache-2.0、MIT 标记需统一核实 |
+| Workbench 的上游实现 | [Robot Policy Deploy MIT 声明](src/workbench/UPSTREAM_LICENSE) | 保留上游 MIT 声明和署名，包内分别标明自有代码与上游代码的许可 |
 | G1 本体、Revo2 手部、场景 | [来源与变更](src/core/description/models/g1/SOURCE.md) · [派生场景](src/core/description/models/g1/simulation/SOURCE.md) · [BSD-3-Clause](src/core/description/models/g1/LICENSE) | 核对转换后的 MJCF、各网格、场景物品及 FK 模型的来源覆盖范围 |
 | Unitree 消息、SDK2 与 DDS | [消息 BSD-3-Clause](src/hardware/unitree_hg/LICENSE) · [SDK 来源及库摘要](src/hardware/unitree/vendor/unitree_sdk2/SOURCE.md) · [SDK 声明](src/hardware/unitree/vendor/unitree_sdk2/LICENSE) · [附带依赖](src/hardware/unitree/vendor/unitree_sdk2/licenses) | 外部 SDK 仅供设备构建。分发安装目录前核对 DDS 库、RapidJSON、Cyclone DDS 和 iceoryx 的附带声明 |
 | Unitree 相机 SDK | [MPL-2.0 文件](src/hardware/camera/vendor/UnitreeCameraSDK/LICENSE) · [来源与摘要](src/hardware/camera/vendor/UnitreeCameraSDK/SOURCE.md) | 仅 SV1 初始化器需要外部 SDK。保留来源与校验记录 |
@@ -28,6 +26,7 @@
 | --- | --- | --- |
 | BrainCo Stark 2.0.5 | [来源和哈希](src/hardware/hand/vendor/manifest.yaml) · [本机安装](src/hardware/hand/vendor/SOURCE.md) | 原分发包未见独立许可文件。SDK 头文件与库由用户提供 |
 | Velocity、Humaniom-WBC、MimicLite、SONIC、Anchor、ScaleBFM | [模型入口](src/control/wbc/scripts/README.md) · [Velocity 哈希](src/control/wbc/scripts/import/velocity.py) | 权重和派生文件保存在忽略的 `checkpoints/`。逐项确认获取和再分发条件。见 [Velocity-G1-v1.0](https://huggingface.co/SuLvXiangXin/Velocity-G1-v1.0) |
+| SMR | [SMR-G1-v1.0](https://huggingface.co/SuLvXiangXin/SMR-G1-v1.0) · [转换方法](src/motion/retarget/README.md#smr) · [插件](src/motion/smr/) | 窗口模型及其校验文件单独下载，流式模型在本机生成。权重和转换结果不随源码分发。 |
 | MotionPlanner、UMR | [规划模型](src/motion/planner/README.md#motionplanner) · [重定向资产](src/motion/retarget/README.md) | [MotionPlanner-G1-v1.0](https://huggingface.co/SuLvXiangXin/MotionPlanner-G1-v1.0) 提供 ONNX 权重。其他部署包、训练数据和本机 TensorRT 缓存单独准备。 |
 | SMPL、SMPL-H、人体网格与数据集 | [Retarget 说明](src/motion/retarget/README.md) | 受单独条款约束的资源由用户准备，检查衍生文件来源和访问范围。示例站姿由程序合成 |
 

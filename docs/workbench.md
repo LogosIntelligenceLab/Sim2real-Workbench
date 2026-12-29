@@ -71,6 +71,8 @@ Release all buttons after each combination and check the mode under **Controller
 
 Choose a supported mode under **Motion reference** → **Reference mode**. On the controllers, release the left grip, hold the right grip, then press and release one letter button.
 
+Reference preloads the selected planner at startup. If the model is missing or fails to load, Retarget can still run, but Planner and Hybrid are unavailable. Check the Reference startup log, fix the issue, and restart Reference.
+
 | Shortcut | Action |
 | --- | --- |
 | `Right grip + X` | Retarget · Map the operator’s movements to the robot |

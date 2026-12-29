@@ -9,6 +9,8 @@
 | Hybrid | `retarget+planner` | G1 关节参考、兼容的人体输入与规划器 |
 | Inference | `vla` | [上层策略](inference.md)。独立推理可省略重定向，按机型提供站姿 |
 
+在[可切换会话](../../../../src/motion/reference/README.md)中，先检查 `supported_modes` 和 `planner_error`。可选 Planner 初始化超时后，Retarget 可继续运行，规划和混合模式停用。显式预加载或以规划、混合模式启动时，超时会导致启动失败。
+
 在统一 Reference 中，尚未收到人体首帧也可选择已配置且兼容的 Planner 或 Inference。Planner 使用自身初始姿态，并等待配置的命令源就绪。Inference 允许[服务器稍后上线](inference.md)。在 `reference_status` 中核对 `requested_mode`、`mode`、`holding`、`sequence`。首帧前来源会立即更新，实际交接完成以 `handover.phase` 为准。已有参考时，等新来源给出有效结果后再交接。
 
 ## 站姿与模型
@@ -16,6 +18,10 @@
 在机型的 Reference YAML 中填写 `robot`。需要 Python 或 VLA 推理时，选 `standing_pose` 内联或 `standing_pose_file` 引用相对该 YAML 的独立文件。填写正的 `root_height`、完整的 `joint_pos` 弧度表和 `transition_s`（大于 0 且不超过 10 秒）。关节集合与顺序由身体描述确定，数值必须在对应 MJCF 限位内。复制配置到另一目录时同步修改相对路径。参见[内联示例](../../../../src/hardware/examples/demo_bot/reference.yaml)和[文件示例](../../../../configs/robots/g1/reference.yaml)。
 
 ## 离线检查
+
+迁移实时遥操作时先对齐人体求解、参考发布和策略频率。策略消费 50 Hz 参考时，先用 `retarget_hz: 50` 实测。若必须降频，记录目标机性能依据、补帧方法和时延。只看 `/robot/reference` 发布率会漏掉重复使用上一帧的情况。
+
+在独立 ROS 域绑定回环网卡，启动 Reference 的仿真目标，关闭预览和语音。仅重放原始人体话题，保留包间隔并重建时钟基准，不重发控制指令。预热后分别统计 `/robot/body` 更新率、`/robot/reference` 序号缺口、运动段关节向量重复次数及输入缓冲欠载。对照 `latest_frame` 和时间重采样时同时报告额外延迟。固定反馈下的策略复算用于比较控制目标，不能替代闭环步态验收。
 
 ```bash
 scripts/reference.sh --describe

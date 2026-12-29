@@ -6,6 +6,7 @@
 
 - GMR/IK 核对人体与机器人根节点、地面高度、身高比例、匹配表和坐标偏移。检查目标模型中每个关节与刚体名称。
 - [UMR](../../../../src/motion/retarget/README.md#umr) 核对 Clarabel、身体模型和表面对应资产，构建 Reference 时加 `--with-umr`。
+- [SMR](../../../../src/motion/retarget/README.md#smr) 使用 G1 窗口模型。校验下载文件，转换后核对 `smr.json` 指向的清单及两份 ONNX，并运行 Reference 仿真预检。
 - 手部映射与身体后端分开，按[装配](hand.md)核对侧别、关节顺序和有效范围。缓存与发布频率见[输入](input.md)及 [Reference](reference.md)。
 
 ## 新增身体后端
