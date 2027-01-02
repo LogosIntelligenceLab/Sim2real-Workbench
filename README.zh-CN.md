@@ -14,6 +14,18 @@ Sim2real Workbench 是面向人形机器人的全身遥操作与数据采集平�
 
 以后换策略、接相机、调整采集方案，也可以直接告诉 Agent。仓库里的 [AGENTS.md](AGENTS.md) 和 [Sim2Real Skill](docs/skills/sim2real/SKILL.md) 提供具体配置和验证方法。
 
+### 在 PICO 头显上安装 XRoboToolkit Video（可选）
+
+如需在 PICO 头显中预览相机画面，请[下载 XRoboToolkit Video 1.5.2-preview（APK）](https://github.com/SuLvXiangXin/XRoboToolkit-Unity-Client/releases/download/v1.5.2-preview/Sim2Real-PICO-1.5.2-9.apk)。此 ARM64 预发布版使用 Android Debug 签名，详见[发布说明与 SHA-256 校验值](https://github.com/SuLvXiangXin/XRoboToolkit-Unity-Client/releases/tag/v1.5.2-preview)。
+
+用 USB 将头显连接到电脑，在头显中允许 USB 调试，然后在电脑的下载目录中运行以下命令。
+
+```sh
+adb install -r Sim2Real-PICO-1.5.2-9.apk
+```
+
+打开 **XRoboToolkit Video**，连接 **PC Service**。等状态变为 **WORKING** 后，选择 **GENERIC → Preview** 即可预览相机画面。
+
 ## 使用工作台
 
 [操作指南](docs/workbench.zh-CN.md) 从 PICO 连接与校准讲起，带你进入参考跟踪、录制第一个片段并导出 LeRobot 数据集。点击工作台顶栏的 **?** 也能查看这些说明。

@@ -14,6 +14,18 @@ Open Codex or another AI coding agent at the repository root on the target machi
 
 You can also ask the agent to change a policy, add a camera, or adjust what gets recorded. [AGENTS.md](AGENTS.md) and the [Sim2Real skill](docs/skills/sim2real/SKILL.md) cover configuration and verification.
 
+### Install XRoboToolkit Video on PICO (optional)
+
+For camera previews on a PICO headset, [download XRoboToolkit Video 1.5.2-preview (APK)](https://github.com/SuLvXiangXin/XRoboToolkit-Unity-Client/releases/download/v1.5.2-preview/Sim2Real-PICO-1.5.2-9.apk). This ARM64 build uses an Android Debug signing certificate. See the [release notes and SHA-256 checksum](https://github.com/SuLvXiangXin/XRoboToolkit-Unity-Client/releases/tag/v1.5.2-preview).
+
+Connect the headset to your computer over USB and authorize USB debugging. Run this command from the download directory.
+
+```sh
+adb install -r Sim2Real-PICO-1.5.2-9.apk
+```
+
+Open **XRoboToolkit Video** and connect to **PC Service**. When the status reads **WORKING**, select **GENERIC → Preview** to view the camera feeds.
+
 ## Using Workbench
 
 The [operator guide](docs/workbench.md) walks you through PICO setup, motion tracking, recording your first episode, and exporting a LeRobot dataset. Open **?** in the top bar for the same instructions in Workbench.
